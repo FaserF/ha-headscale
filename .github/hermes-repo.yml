@@ -1,5 +1,11 @@
 # Hermes Fleet Configuration
 type: ha-integration
+
+ha_integration:
+  domain: headscale
+  categories:
+    - computers_network.routers_network
+    - presence_location.network_presence
 profile: full
 openhands:
   enabled: true

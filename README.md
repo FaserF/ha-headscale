@@ -4,10 +4,12 @@
 
 # Headscale & Tailscale Integration for Home Assistant
 
+<!-- ha-marketplace:exclude-start -->
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/default)
 [![CI](https://github.com/FaserF/ha-headscale/actions/workflows/ci-orchestrator.yml/badge.svg)](https://github.com/FaserF/ha-headscale/actions)
 [![Latest Release](https://img.shields.io/github/v/release/FaserF/ha-headscale?include_prereleases&color=blue)](https://github.com/FaserF/ha-headscale/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<!-- ha-marketplace:exclude-end -->
 
 Comprehensive Home Assistant custom integration for self-hosted **Headscale** nodes and official **Tailscale SaaS** networks.
 
@@ -108,11 +110,12 @@ action:
 
 ---
 
+<!-- ha-marketplace:exclude-start -->
 ## 🚀 Installation
 
-### Option 1: HACS (Recommended)
+### Option 1: Home Assistant Marketplace (fka HACS) (Recommended)
 
-1. Open **HACS** in Home Assistant.
+1. Open **Home Assistant Marketplace (fka HACS)** in Home Assistant.
 2. Click the three dots in the top right corner and select **Custom repositories**.
 3. Enter `https://github.com/FaserF/ha-headscale` and select **Integration** as category.
 4. Click **Add**, find **Headscale**, and click **Download**.
@@ -125,6 +128,7 @@ action:
 3. Restart Home Assistant.
 
 ---
+<!-- ha-marketplace:exclude-end -->
 
 ## ⚙️ Configuration
 
