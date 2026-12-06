@@ -20,10 +20,12 @@ This integration delivers **100% feature-parity** with the official Home Assista
 ## 🌟 Key Features & Supported Platforms
 
 ### 1. 🔄 Dual Provider Architecture (Headscale & Tailscale)
+
 - **Self-Hosted Headscale Mode**: Connects directly to Headscale v0.23+ / v0.24+ / v0.29+ control planes using your server URL and API bearer token.
 - **Official Tailscale SaaS Mode**: 1:1 drop-in replacement with official Tailscale OAuth client credentials (`oauth_client_id`, `oauth_client_secret`, and `tailnet`).
 
 ### 2. 📡 Full Core Feature Parity (100% Compatibility)
+
 - **Node Connectivity Binary Sensor** (`binary_sensor.*_connected_to_control`): Live connectivity status with the control server.
 - **Client Update Available** (`binary_sensor.*_update_available`): Diagnostic sensor indicating pending client package updates.
 - **Key Expiration State** (`binary_sensor.*_key_expiry_disabled`): Shows whether key expiration has been disabled.
@@ -39,6 +41,7 @@ This integration delivers **100% feature-parity** with the official Home Assista
   - `sensor.*_last_seen`: Live timestamp when the node last communicated with the control plane.
 
 ### 3. 🛡️ Headscale Control Plane & Subnet Management
+
 - **Subnet Route Approval Switches** (`switch.*_route_*`):
   - Automatically discovers advertised subnet routes and exit nodes (e.g. `0.0.0.0/0`, `192.168.1.0/24`, `::/0`).
   - Toggle route approvals on and off directly from Lovelace dashboards or automations.
@@ -50,6 +53,7 @@ This integration delivers **100% feature-parity** with the official Home Assista
   - `sensor.headscale_total_users`: Active user namespaces on the server.
 
 ### 4. ⚡ Node Lifecycle Buttons & Automations
+
 - **`button.*_expire_node_key`**: Instantly force key logout/expiration for a node from the UI.
 - **`button.headscale_refresh_data`**: Manually trigger data synchronization and coordinator polling.
 
@@ -74,6 +78,7 @@ The integration provides powerful Home Assistant services to automate your Tailn
 ### Example Automations
 
 #### 1. Generate Pre-Auth Key for New Docker Deployment
+
 ```yaml
 alias: "Generate Headscale Key for New Container"
 sequence:
@@ -93,6 +98,7 @@ sequence:
 ```
 
 #### 2. Automatic Notification on Offline Node
+
 ```yaml
 alias: "Alert When Server Node Goes Offline"
 trigger:
