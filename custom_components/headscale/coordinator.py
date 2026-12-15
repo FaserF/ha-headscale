@@ -11,7 +11,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
-    UpdateFailedUnreachable,
+    UpdateFailed,
 )
 from tailscale import Device as TailscaleDevice
 from tailscale import Tailscale, TailscaleAuthenticationError
@@ -100,7 +100,7 @@ class HeadscaleDataUpdateCoordinator(DataUpdateCoordinator[HeadscaleCoordinatorD
             except HeadscaleAuthenticationError as err:
                 raise ConfigEntryAuthFailed from err
             except HeadscaleError as err:
-                raise UpdateFailedUnreachable(
+                raise UpdateFailed(
                     f"Error communicating with Headscale: {err}"
                 ) from err
 
@@ -123,7 +123,7 @@ class HeadscaleDataUpdateCoordinator(DataUpdateCoordinator[HeadscaleCoordinatorD
         except TailscaleAuthenticationError as err:
             raise ConfigEntryAuthFailed from err
         except Exception as err:
-            raise UpdateFailedUnreachable(f"Error communicating with Tailscale: {err}") from err
+            raise UpdateFailed(f"Error communicating with Tailscale: {err}") from err
 
         nodes = {}
         for dev_id, dev in ts_devices.items():
