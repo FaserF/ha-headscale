@@ -7,7 +7,6 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.config_entries import (
     ConfigEntry,
-    ConfigFlow,
     ConfigFlowResult,
     OptionsFlow,
 )
@@ -21,6 +20,7 @@ from .client import (
     HeadscaleConnectionError,
     HeadscaleError,
 )
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     CONF_API_KEY,
     CONF_MODE,
@@ -37,7 +37,7 @@ from .const import (
 )
 
 
-class HeadscaleConfigFlow(ConfigFlow, domain=DOMAIN):
+class HeadscaleConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Handle a config flow for Headscale and Tailscale."""
 
     VERSION = 1
@@ -91,7 +91,7 @@ class HeadscaleConfigFlow(ConfigFlow, domain=DOMAIN):
                 LOGGER.exception("Unexpected error connecting to Headscale")
                 errors["base"] = "unknown"
             else:
-                return self.async_create_entry(
+                return await self.async_finish_with_privacy(
                     title=f"Headscale ({base_url})",
                     data={
                         CONF_MODE: MODE_HEADSCALE,
@@ -147,7 +147,7 @@ class HeadscaleConfigFlow(ConfigFlow, domain=DOMAIN):
                 LOGGER.exception("Unexpected error connecting to Tailscale")
                 errors["base"] = "unknown"
             else:
-                return self.async_create_entry(
+                return await self.async_finish_with_privacy(
                     title=tailnet,
                     data={
                         CONF_MODE: MODE_TAILSCALE,
@@ -180,7 +180,7 @@ class HeadscaleConfigFlow(ConfigFlow, domain=DOMAIN):
         return HeadscaleOptionsFlow(config_entry)
 
 
-class HeadscaleOptionsFlow(OptionsFlow):
+class HeadscaleOptionsFlow(BaseOptionsFlow):
     """Handle options for Headscale."""
 
     def __init__(self, config_entry: ConfigEntry) -> None:
