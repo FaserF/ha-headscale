@@ -43,6 +43,9 @@
     },
     "abort": {
       "already_configured": "This Headscale/Tailscale instance is already configured."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {
