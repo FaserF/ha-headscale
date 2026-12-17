@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from .const import DOMAIN, LOGGER
 from .coordinator import HeadscaleConfigEntry, HeadscaleDataUpdateCoordinator
 from .services import async_setup_services
+from .frontend import async_setup_frontend
 
 __all__ = ["DOMAIN", "LOGGER", "async_setup_entry", "async_unload_entry"]
 
@@ -31,6 +32,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeadscaleConfigEntry) ->
 
     entry.async_on_unload(entry.add_update_listener(update_listener))
 
+    show_sidebar = bool(entry.options.get('show_in_sidebar', False))
+    entry.async_on_unload(await async_setup_frontend(hass, show_in_sidebar=show_sidebar))
     return True
 
 
