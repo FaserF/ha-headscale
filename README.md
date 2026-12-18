@@ -6,7 +6,7 @@
 
 <!-- ha-marketplace:exclude-start -->
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/default)
-[![CI](https://github.com/FaserF/ha-headscale/actions/workflows/ci-orchestrator.yml/badge.svg)](https://github.com/FaserF/ha-headscale/actions)
+[![CI](https://github.com/FaserF/ha-headscale/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-headscale/actions)
 [![Latest Release](https://img.shields.io/github/v/release/FaserF/ha-headscale?include_prereleases&color=blue)](https://github.com/FaserF/ha-headscale/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 <!-- ha-marketplace:exclude-end -->
