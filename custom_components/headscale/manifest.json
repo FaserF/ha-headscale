@@ -12,7 +12,7 @@
   "connectivity": [
     "network"
   ],
-  "documentation": "https://github.com/FaserF/ha-headscale",
+  "documentation": "https://faserf.github.io/ha-headscale/",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/FaserF/ha-headscale/issues",
