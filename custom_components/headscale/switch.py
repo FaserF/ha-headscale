@@ -26,20 +26,30 @@ async def async_setup_entry(
     if coordinator.mode != "headscale":
         return
 
-    entities: list[SwitchEntity] = []
+    added_routes: set[tuple[str, str]] = set()
 
-    # For each node with available subnet routes, create a switch per route
-    for device_id, node in coordinator.data.nodes.items():
-        for route in node.available_routes:
-            entities.append(
-                HeadscaleRouteSwitch(
-                    coordinator=coordinator,
-                    device_id=device_id,
-                    route=route,
+    def _sync_routes() -> None:
+        if not coordinator.data:
+            return
+        new_entities: list[SwitchEntity] = []
+        for device_id, node in coordinator.data.nodes.items():
+            for route in node.available_routes:
+                key = (device_id, route)
+                if key in added_routes:
+                    continue
+                added_routes.add(key)
+                new_entities.append(
+                    HeadscaleRouteSwitch(
+                        coordinator=coordinator,
+                        device_id=device_id,
+                        route=route,
+                    )
                 )
-            )
+        if new_entities:
+            async_add_entities(new_entities)
 
-    async_add_entities(entities)
+    _sync_routes()
+    entry.async_on_unload(coordinator.async_add_listener(_sync_routes))
 
 
 class HeadscaleRouteSwitch(HeadscaleEntity, SwitchEntity):

@@ -21,22 +21,32 @@ async def async_setup_entry(
 ) -> None:
     """Set up Headscale button entities based on a config entry."""
     coordinator = entry.runtime_data
-    entities: list[ButtonEntity] = []
+    async_add_entities([HeadscaleRefreshButton(coordinator=coordinator)])
 
-    # Node buttons (expire key)
-    if coordinator.mode == "headscale":
+    if coordinator.mode != "headscale":
+        return
+
+    added_nodes: set[str] = set()
+
+    def _sync_nodes() -> None:
+        if not coordinator.data:
+            return
+        new_entities: list[ButtonEntity] = []
         for device_id in coordinator.data.nodes:
-            entities.append(
+            if device_id in added_nodes:
+                continue
+            added_nodes.add(device_id)
+            new_entities.append(
                 HeadscaleExpireNodeButton(
                     coordinator=coordinator,
                     device_id=device_id,
                 )
             )
+        if new_entities:
+            async_add_entities(new_entities)
 
-    # Server button: Refresh data
-    entities.append(HeadscaleRefreshButton(coordinator=coordinator))
-
-    async_add_entities(entities)
+    _sync_nodes()
+    entry.async_on_unload(coordinator.async_add_listener(_sync_nodes))
 
 
 class HeadscaleExpireNodeButton(HeadscaleEntity, ButtonEntity):

@@ -28,6 +28,8 @@ class HeadscaleEntity(CoordinatorEntity[HeadscaleDataUpdateCoordinator]):
     @property
     def device(self) -> HeadscaleNode | None:
         """Return the current device from coordinator data."""
+        if not self.coordinator.data:
+            return None
         return self.coordinator.data.nodes.get(self.device_id)
 
     @property

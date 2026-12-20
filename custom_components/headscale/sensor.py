@@ -38,12 +38,14 @@ NODE_SENSORS: tuple[HeadscaleSensorEntityDescription, ...] = (
         translation_key="expires",
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda device: device.expires,
     ),
     HeadscaleSensorEntityDescription(
         key="ip",
         translation_key="ip",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda device: device.addresses[0] if device.addresses else None,
         attrs_fn=lambda device: {
             "addresses": device.addresses,
@@ -66,6 +68,7 @@ NODE_SENSORS: tuple[HeadscaleSensorEntityDescription, ...] = (
         key="user",
         translation_key="node_user",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda device: device.user,
     ),
 )
@@ -78,45 +81,60 @@ async def async_setup_entry(
 ) -> None:
     """Set up Headscale sensors based on a config entry."""
     coordinator = entry.runtime_data
-    entities: list[SensorEntity] = [
-        HeadscaleSensorEntity(
-            coordinator=coordinator,
-            device_id=device_id,
-            description=description,
-        )
-        for device_id in coordinator.data.nodes
-        for description in NODE_SENSORS
-    ]
+    added_nodes: set[str] = set()
 
-    # Add Server Level Metrics & Stats
-    entities.extend(
-        [
-            HeadscaleServerCountSensor(
-                coordinator=coordinator,
-                key="total_nodes",
-                translation_key="total_nodes",
-                value_fn=lambda c: len(c.data.nodes),
-            ),
-            HeadscaleServerCountSensor(
-                coordinator=coordinator,
-                key="online_nodes",
-                translation_key="online_nodes",
-                value_fn=lambda c: sum(
+    # Add Server Level Metrics & Stats (always None-safe)
+    server_entities: list[SensorEntity] = [
+        HeadscaleServerCountSensor(
+            coordinator=coordinator,
+            key="total_nodes",
+            translation_key="total_nodes",
+            value_fn=lambda c: len(c.data.nodes) if c.data else 0,
+        ),
+        HeadscaleServerCountSensor(
+            coordinator=coordinator,
+            key="online_nodes",
+            translation_key="online_nodes",
+            value_fn=lambda c: (
+                sum(
                     1
                     for n in c.data.nodes.values()
                     if n.online or n.connected_to_control
-                ),
+                )
+                if c.data
+                else 0
             ),
-            HeadscaleServerCountSensor(
-                coordinator=coordinator,
-                key="total_users",
-                translation_key="total_users",
-                value_fn=lambda c: len(c.data.users),
-            ),
-        ]
-    )
+        ),
+        HeadscaleServerCountSensor(
+            coordinator=coordinator,
+            key="total_users",
+            translation_key="total_users",
+            value_fn=lambda c: len(c.data.users) if c.data else 0,
+        ),
+    ]
+    async_add_entities(server_entities)
 
-    async_add_entities(entities)
+    def _sync_nodes() -> None:
+        if not coordinator.data:
+            return
+        new_entities: list[SensorEntity] = []
+        for device_id in coordinator.data.nodes:
+            if device_id in added_nodes:
+                continue
+            added_nodes.add(device_id)
+            for description in NODE_SENSORS:
+                new_entities.append(
+                    HeadscaleSensorEntity(
+                        coordinator=coordinator,
+                        device_id=device_id,
+                        description=description,
+                    )
+                )
+        if new_entities:
+            async_add_entities(new_entities)
+
+    _sync_nodes()
+    entry.async_on_unload(coordinator.async_add_listener(_sync_nodes))
 
 
 class HeadscaleSensorEntity(HeadscaleEntity, SensorEntity):

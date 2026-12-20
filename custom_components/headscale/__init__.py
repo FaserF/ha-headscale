@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
+
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
@@ -23,7 +26,26 @@ PLATFORMS: list[Platform] = [
 async def async_setup_entry(hass: HomeAssistant, entry: HeadscaleConfigEntry) -> bool:
     """Set up Headscale / Tailscale from a config entry."""
     coordinator = HeadscaleDataUpdateCoordinator(hass, entry)
-    await coordinator.async_config_entry_first_refresh()
+    try:
+        await asyncio.wait_for(coordinator.async_config_entry_first_refresh(), timeout=3.0)
+    except TimeoutError:
+        logging.getLogger(__name__).info(
+            "Headscale initial refresh exceeded 3.0s budget; continuing in background"
+        )
+        entry.async_create_background_task(
+            hass,
+            coordinator.async_refresh(),
+            f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
+        )
+    except Exception as err:  # noqa: BLE001
+        logging.getLogger(__name__).info(
+            "Headscale initial refresh failed (%s); continuing in background", err
+        )
+        entry.async_create_background_task(
+            hass,
+            coordinator.async_refresh(),
+            f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
+        )
 
     entry.runtime_data = coordinator
 

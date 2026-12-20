@@ -115,20 +115,31 @@ async def async_setup_entry(
 ) -> None:
     """Set up Headscale binary sensors based on a config entry."""
     coordinator = entry.runtime_data
-    entities: list[BinarySensorEntity] = [
-        HeadscaleBinarySensorEntity(
-            coordinator=coordinator,
-            device_id=device_id,
-            description=description,
-        )
-        for device_id in coordinator.data.nodes
-        for description in BINARY_SENSORS
-    ]
+    async_add_entities([HeadscaleServerOnlineBinarySensor(coordinator=coordinator)])
 
-    # Server-level binary sensor for overall control plane health
-    entities.append(HeadscaleServerOnlineBinarySensor(coordinator=coordinator))
+    added_nodes: set[str] = set()
 
-    async_add_entities(entities)
+    def _sync_nodes() -> None:
+        if not coordinator.data:
+            return
+        new_entities: list[BinarySensorEntity] = []
+        for device_id in coordinator.data.nodes:
+            if device_id in added_nodes:
+                continue
+            added_nodes.add(device_id)
+            for description in BINARY_SENSORS:
+                new_entities.append(
+                    HeadscaleBinarySensorEntity(
+                        coordinator=coordinator,
+                        device_id=device_id,
+                        description=description,
+                    )
+                )
+        if new_entities:
+            async_add_entities(new_entities)
+
+    _sync_nodes()
+    entry.async_on_unload(coordinator.async_add_listener(_sync_nodes))
 
 
 class HeadscaleBinarySensorEntity(HeadscaleEntity, BinarySensorEntity):
