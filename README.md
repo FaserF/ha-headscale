@@ -176,10 +176,6 @@ action:
 The integration fully supports Home Assistant Diagnostics. Download redacted diagnostic logs from the device or integration page to inspect network payloads, route definitions, and API status without exposing sensitive credentials or private machine keys.
 
 ---
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->
@@ -210,7 +206,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 </div>
 
-More sponsorship options: [https://fabiseitz.de/sponsor.html](https://fabiseitz.de/sponsor.html)
+More sponsorship options: [https://github.com/sponsors/FaserF](https://github.com/sponsors/FaserF)
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
