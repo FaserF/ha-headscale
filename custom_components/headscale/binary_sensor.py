@@ -54,55 +54,55 @@ BINARY_SENSORS: tuple[HeadscaleBinarySensorEntityDescription, ...] = (
         key="client_supports_ipv6",
         translation_key="client_supports_ipv6",
         entity_category=EntityCategory.DIAGNOSTIC,
-        is_on_fn=lambda device: (
+        is_on_fn=lambda device: bool(
             device.client_connectivity.client_supports.ipv6
             if device.client_connectivity is not None
             and hasattr(device.client_connectivity, "client_supports")
-            else None
+            else False
         ),
     ),
     HeadscaleBinarySensorEntityDescription(
         key="client_supports_pcp",
         translation_key="client_supports_pcp",
         entity_category=EntityCategory.DIAGNOSTIC,
-        is_on_fn=lambda device: (
+        is_on_fn=lambda device: bool(
             device.client_connectivity.client_supports.pcp
             if device.client_connectivity is not None
             and hasattr(device.client_connectivity, "client_supports")
-            else None
+            else False
         ),
     ),
     HeadscaleBinarySensorEntityDescription(
         key="client_supports_pmp",
         translation_key="client_supports_pmp",
         entity_category=EntityCategory.DIAGNOSTIC,
-        is_on_fn=lambda device: (
+        is_on_fn=lambda device: bool(
             device.client_connectivity.client_supports.pmp
             if device.client_connectivity is not None
             and hasattr(device.client_connectivity, "client_supports")
-            else None
+            else False
         ),
     ),
     HeadscaleBinarySensorEntityDescription(
         key="client_supports_udp",
         translation_key="client_supports_udp",
         entity_category=EntityCategory.DIAGNOSTIC,
-        is_on_fn=lambda device: (
+        is_on_fn=lambda device: bool(
             device.client_connectivity.client_supports.udp
             if device.client_connectivity is not None
             and hasattr(device.client_connectivity, "client_supports")
-            else None
+            else False
         ),
     ),
     HeadscaleBinarySensorEntityDescription(
         key="client_supports_upnp",
         translation_key="client_supports_upnp",
         entity_category=EntityCategory.DIAGNOSTIC,
-        is_on_fn=lambda device: (
+        is_on_fn=lambda device: bool(
             device.client_connectivity.client_supports.upnp
             if device.client_connectivity is not None
             and hasattr(device.client_connectivity, "client_supports")
-            else None
+            else False
         ),
     ),
 )
