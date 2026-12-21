@@ -68,7 +68,7 @@ This integration delivers **100% feature-parity** with the official Home Assista
 ### 3. 🛡️ Headscale Control Plane & Subnet Management
 
 - **Subnet Route Approval Switches** (`switch.*_route_*`):
-  - Automatically discovers advertised subnet routes and exit nodes (e.g. `0.0.0.0/0`, `192.168.1.0/24`, `::/0`).
+  - Automatically discovers advertised subnet routes and exit nodes (e.g. `0.0.0.0/0`, `192.0.2.0/24`, `::/0`).
   - Toggle route approvals on and off directly from Lovelace dashboards or automations.
 - **Server Health Binary Sensor** (`binary_sensor.headscale_control_plane_online`):
   - Monitors uptime, REST API responsiveness, and control plane reachability.
