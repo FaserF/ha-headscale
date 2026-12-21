@@ -12,6 +12,10 @@
   "connectivity": [
     "network"
   ],
+  "dependencies": [
+    "http",
+    "panel_custom"
+  ],
   "documentation": "https://faserf.github.io/ha-headscale/",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
@@ -20,9 +24,5 @@
   "requirements": [
     "tailscale>=1.0.0"
   ],
-  "version": "0.1.1-dev0",
-  "dependencies": [
-    "http",
-    "panel_custom"
-  ]
+  "version": "0.1.1-dev0"
 }
