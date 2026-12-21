@@ -20,7 +20,13 @@ from .client import (
     HeadscaleConnectionError,
     HeadscaleError,
 )
-from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
+from .config_flow_base import (
+    BaseConfigFlow,
+    BaseOptionsFlow,
+    build_boolean_selector,
+    build_password_selector,
+    build_url_selector,
+)
 from .const import (
     CONF_API_KEY,
     CONF_MODE,
@@ -103,9 +109,9 @@ class HeadscaleConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_URL, default="https://"): str,
-                vol.Required(CONF_API_KEY): str,
-                vol.Optional(CONF_VERIFY_SSL, default=True): bool,
+                vol.Required(CONF_URL, default="https://"): build_url_selector(),
+                vol.Required(CONF_API_KEY): build_password_selector(),
+                vol.Optional(CONF_VERIFY_SSL, default=True): build_boolean_selector(),
             }
         )
 
