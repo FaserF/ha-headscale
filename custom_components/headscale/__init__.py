@@ -10,8 +10,8 @@ from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN, LOGGER
 from .coordinator import HeadscaleConfigEntry, HeadscaleDataUpdateCoordinator
-from .services import async_setup_services
 from .frontend import async_setup_frontend
+from .services import async_setup_services
 
 __all__ = ["DOMAIN", "LOGGER", "async_setup_entry", "async_unload_entry"]
 
@@ -27,7 +27,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeadscaleConfigEntry) ->
     """Set up Headscale / Tailscale from a config entry."""
     coordinator = HeadscaleDataUpdateCoordinator(hass, entry)
     try:
-        await asyncio.wait_for(coordinator.async_config_entry_first_refresh(), timeout=3.0)
+        await asyncio.wait_for(
+            coordinator.async_config_entry_first_refresh(), timeout=3.0
+        )
     except TimeoutError:
         logging.getLogger(__name__).info(
             "Headscale initial refresh exceeded 3.0s budget; continuing in background"
@@ -54,8 +56,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeadscaleConfigEntry) ->
 
     entry.async_on_unload(entry.add_update_listener(update_listener))
 
-    show_sidebar = bool(entry.options.get('show_in_sidebar', False))
-    entry.async_on_unload(await async_setup_frontend(hass, show_in_sidebar=show_sidebar))
+    show_sidebar = bool(entry.options.get("show_in_sidebar", False))
+    entry.async_on_unload(
+        await async_setup_frontend(hass, show_in_sidebar=show_sidebar)
+    )
     return True
 
 
