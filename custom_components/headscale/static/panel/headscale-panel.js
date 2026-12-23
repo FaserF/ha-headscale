@@ -330,7 +330,7 @@ var re = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "architecture-overview",
 			title: "🏗️ Architecture Overview",
-			html: "<p>Home Assistant integration for Headscale and Tailscale mesh VPN control planes. (<code>v0.1.1-dev0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-headscale</code></li>\n<li><strong>HA Domain:</strong> <code>headscale</code> (<code>cloud_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 8 option(s)</li>\n</ul>"
+			html: "<p>Home Assistant integration for Headscale and Tailscale mesh VPN control planes. (<code>v0.1.1-dev0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-headscale</code></li>\n<li><strong>HA Domain:</strong> <code>headscale</code> (<code>cloud_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 3 option(s)</li>\n</ul>"
 		},
 		{
 			id: "prerequisites",
@@ -345,7 +345,7 @@ var re = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "configuration",
 			title: "⚙️ Configuration",
-			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>url</code> | <code>config:headscale</code> | <code>string/auto</code> | Server URL |</p>\n<p>| <code>api_key</code> | <code>config:headscale</code> | <code>string/auto</code> | API Key |</p>\n<p>| <code>verify_ssl</code> | <code>config:headscale, options:init</code> | <code>string/auto</code> | Verify SSL Certificate |</p>\n<p>| <code>tailnet</code> | <code>config:tailscale</code> | <code>string/auto</code> | Tailnet (e.g. example.com) |</p>\n<p>| <code>oauth_client_id</code> | <code>config:tailscale</code> | <code>string/auto</code> | OAuth Client ID |</p>\n<p>| <code>oauth_client_secret</code> | <code>config:tailscale</code> | <code>string/auto</code> | OAuth Client Secret |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>"
+			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>url</code> | <code>config:headscale</code> | <code>string/auto</code> | Server URL |</p>\n<p>| <code>api_key</code> | <code>config:headscale</code> | <code>string/auto</code> | API Key |</p>\n<p>| <code>verify_ssl</code> | <code>config:headscale, options:init</code> | <code>string/auto</code> | Verify SSL Certificate |</p>\n<p>| <code>tailnet</code> | <code>config:tailscale</code> | <code>string/auto</code> | Tailnet (e.g. example.com) |</p>\n<p>| <code>oauth_client_id</code> | <code>config:tailscale</code> | <code>string/auto</code> | OAuth Client ID |</p>\n<p>| <code>oauth_client_secret</code> | <code>config:tailscale</code> | <code>string/auto</code> | OAuth Client Secret |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>\n<p>| <code>sentinel_issues_opt_in</code> | <code>config:privacy</code> | <code>string/auto</code> | Optional: Share redacted error &amp; diagnostic reports via HA Sentinel |</p>\n<p>| <code>sentinel_analytics_opt_in</code> | <code>config:privacy</code> | <code>string/auto</code> | Optional: Share anonymous usage counters via HA Sentinel |</p>"
 		},
 		{
 			id: "services-endpoints",
@@ -552,7 +552,7 @@ function it(e = globalThis.document?.documentElement ?? null) {
 			};
 		}
 	}
-	let i = de(e?.getAttribute("data-faserf-theme"));
+	let i = de(e?.getAttribute("data-theme"));
 	if (i) {
 		let e = !!i.oled;
 		return E(ae, i.theme), E(oe, e ? "1" : "0"), {
@@ -1502,7 +1502,7 @@ var io, ao = function(e, t, n, r) {
             <button
               type="button"
               role="radio"
-              data-faserf-theme-option=${e.id}
+              data-theme-option=${e.id}
               aria-checked=${String(this.theme === e.id)}
               @click=${() => this._selectTheme(e.id)}
             >
@@ -6282,7 +6282,7 @@ var np = class {
   }
 
   :host([data-faserf-theme="light"]),
-  :host([data-faserf-theme="light"]) {
+  :host([data-faserf-theme="minimal"]) {
     color-scheme: light;
     --primary-background-color: var(--faserf-bg, oklch(0.975 0.006 250));
     --ha-panel-background: var(--faserf-bg, oklch(0.975 0.006 250));
@@ -6294,7 +6294,7 @@ var np = class {
   }
 
   :host([data-faserf-theme="dark"]),
-  :host([data-faserf-theme="dark"]) {
+  :host([data-faserf-theme="glass"]) {
     color-scheme: dark;
     --primary-background-color: var(--faserf-bg, oklch(0.145 0.016 255));
     --ha-panel-background: var(--faserf-bg, oklch(0.145 0.016 255));
