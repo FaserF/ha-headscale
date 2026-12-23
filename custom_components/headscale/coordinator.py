@@ -13,6 +13,11 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
 )
+
+try:
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
 from tailscale import Device as TailscaleDevice
 from tailscale import Tailscale, TailscaleAuthenticationError
 
@@ -100,8 +105,13 @@ class HeadscaleDataUpdateCoordinator(DataUpdateCoordinator[HeadscaleCoordinatorD
             except HeadscaleAuthenticationError as err:
                 raise ConfigEntryAuthFailed from err
             except HeadscaleError as err:
+                msg = str(err)
+                if any(k in msg.lower() for k in ("connect", "timeout", "unreachable")):
+                    raise UpdateFailedUnreachable(
+                        f"Error communicating with Headscale: {msg}"
+                    ) from err
                 raise UpdateFailed(
-                    f"Error communicating with Headscale: {err}"
+                    f"Error communicating with Headscale: {msg}"
                 ) from err
 
             # Cleanup stale devices in HA device registry
