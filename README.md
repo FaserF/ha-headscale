@@ -44,7 +44,7 @@ Home Assistant integration for Headscale and Tailscale mesh VPN control planes. 
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-headscale`
 - **HA Domain:** `headscale` (`cloud_polling`)
-- **Detected CLI Flags:** 3 option(s)
+- **Detected CLI Flags:** 8 option(s)
 
 ## 📋 Prerequisites
 

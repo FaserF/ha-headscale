@@ -325,32 +325,42 @@ var re = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "documentation-guides",
 			title: "📖 Documentation & Guides",
-			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-headscale/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-headscale/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-headscale/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>\n<p>Comprehensive Home Assistant custom integration for self-hosted <strong>Headscale</strong> nodes and official <strong>Tailscale SaaS</strong> networks.</p>\n<p>This integration delivers <strong>100% feature-parity</strong> with the official Home Assistant Core Tailscale integration, while introducing full <strong>self-hosted Headscale support</strong> via its native v1 REST API. Control nodes, advertise routes, monitor users, inspect mesh connectivity, and manage pre-authenticated keys directly from Home Assistant.</p>\n<p>---</p>"
+			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-headscale/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-headscale/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-headscale/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>"
 		},
 		{
-			id: "key-features-supported-platforms",
-			title: "🌟 Key Features & Supported Platforms",
-			html: "<h4>1. 🔄 Dual Provider Architecture (Headscale &amp; Tailscale)</h4>\n<ul>\n<li><strong>Self-Hosted Headscale Mode</strong>: Connects directly to Headscale v0.23+ / v0.24+ / v0.29+ control planes using your server URL and API bearer token.</li>\n<li><strong>Official Tailscale SaaS Mode</strong>: 1:1 drop-in replacement with official Tailscale OAuth client credentials (<code>oauth_client_id</code>, <code>oauth_client_secret</code>, and <code>tailnet</code>).</li>\n</ul>\n<h4>2. 📡 Full Core Feature Parity (100% Compatibility)</h4>\n<ul>\n<li><strong>Node Connectivity Binary Sensor</strong> (<code>binary_sensor.*_connected_to_control</code>): Live connectivity status with the control server.</li>\n<li><strong>Client Update Available</strong> (<code>binary_sensor.*_update_available</code>): Diagnostic sensor indicating pending client package updates.</li>\n<li><strong>Key Expiration State</strong> (<code>binary_sensor.*_key_expiry_disabled</code>): Shows whether key expiration has been disabled.</li>\n<li><strong>Network Capabilities Sensors</strong>:</li>\n</ul>\n<p>  - <code>binary_sensor.*_ipv6_support</code></p>\n<p>  - <code>binary_sensor.*_pcp_support</code></p>\n<p>  - <code>binary_sensor.*_nat_pmp_support</code></p>\n<p>  - <code>binary_sensor.*_udp_support</code></p>\n<p>  - <code>binary_sensor.*_upnp_support</code></p>\n<ul>\n<li><strong>Tailscale IP Sensor</strong> (<code>sensor.*_tailscale_ip</code>): Primary Tailnet IPv4/IPv6 address with attributes containing machine keys, node keys, assigned users, routes, and tags.</li>\n<li><strong>Timestamp Sensors</strong>:</li>\n</ul>\n<p>  - <code>sensor.*_key_expiration</code>: Absolute timestamp of node expiration.</p>\n<p>  - <code>sensor.*_last_seen</code>: Live timestamp when the node last communicated with the control plane.</p>\n<h4>3. 🛡️ Headscale Control Plane &amp; Subnet Management</h4>\n<ul>\n<li><strong>Subnet Route Approval Switches</strong> (<code>switch.*_route_*</code>):</li>\n</ul>\n<p>  - Automatically discovers advertised subnet routes and exit nodes (e.g. <code>0.0.0.0/0</code>, <code>192.0.2.0/24</code>, <code>::/0</code>).</p>\n<p>  - Toggle route approvals on and off directly from Lovelace dashboards or automations.</p>\n<ul>\n<li><strong>Server Health Binary Sensor</strong> (<code>binary_sensor.headscale_control_plane_online</code>):</li>\n</ul>\n<p>  - Monitors uptime, REST API responsiveness, and control plane reachability.</p>\n<ul>\n<li><strong>Mesh Network Telemetry</strong>:</li>\n</ul>\n<p>  - <code>sensor.headscale_total_nodes</code>: Number of registered nodes in the mesh.</p>\n<p>  - <code>sensor.headscale_online_nodes</code>: Count of currently online machines.</p>\n<p>  - <code>sensor.headscale_total_users</code>: Active user namespaces on the server.</p>\n<h4>4. ⚡ Node Lifecycle Buttons &amp; Automations</h4>\n<ul>\n<li>**<code>button.*_expire_node_key</code>**: Instantly force key logout/expiration for a node from the UI.</li>\n<li><strong><code>button.headscale_refresh_data</code></strong>: Manually trigger data synchronization and coordinator polling.</li>\n</ul>\n<p>---</p>"
+			id: "architecture-overview",
+			title: "🏗️ Architecture Overview",
+			html: "<p>Home Assistant integration for Headscale and Tailscale mesh VPN control planes. (<code>v0.1.1-dev0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-headscale</code></li>\n<li><strong>HA Domain:</strong> <code>headscale</code> (<code>cloud_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 8 option(s)</li>\n</ul>"
 		},
 		{
-			id: "provided-action-services",
-			title: "🛠️ Provided Action Services",
-			html: "<p>The integration provides powerful Home Assistant services to automate your Tailnet:</p>\n<p>| Service | Description | Parameters |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <code>headscale.expire_node</code> | Force node registration expiration | <code>node_id</code> |</p>\n<p>| <code>headscale.rename_node</code> | Rename a node in the DNS and mesh | <code>node_id</code>, <code>new_name</code> |</p>\n<p>| <code>headscale.delete_node</code> | Permanently delete a node from the cluster | <code>node_id</code> |</p>\n<p>| <code>headscale.set_node_tags</code> | Assign or replace ACL tags on a node | <code>node_id</code>, <code>tags</code> (list) |</p>\n<p>| <code>headscale.set_approved_routes</code> | Approve or revoke advertised subnet and exit routes | <code>node_id</code>, <code>routes</code> (list) |</p>\n<p>| <code>headscale.create_preauthkey</code> | Generate a reusable or ephemeral machine auth key | <code>user</code>, <code>reusable</code>, <code>ephemeral</code>, <code>expiration</code>, <code>tags</code> |</p>\n<p>| <code>headscale.expire_preauthkey</code> | Invalidate an active pre-auth key | <code>user</code>, <code>key</code> |</p>\n<p>| <code>headscale.create_user</code> | Create a new user namespace on the server | <code>user</code> |</p>\n<p>| <code>headscale.rename_user</code> | Rename an existing user namespace | <code>old_user</code>, <code>new_user</code> |</p>\n<h4>Example Automations</h4>\n<p>#### 1. Generate Pre-Auth Key for New Docker Deployment</p>\n<pre><code>\nalias: &quot;Generate Headscale Key for New Container&quot;\nsequence:\n  - action: headscale.create_preauthkey\n    data:\n      user: &quot;fabian&quot;\n      reusable: false\n      ephemeral: true\n      expiration: &quot;2027-01-01T00:00:00Z&quot;\n      tags:\n        - &quot;tag:server&quot;\n    response_variable: auth_result\n  - action: notify.persistent_notification\n    data:\n      title: &quot;New Pre-Auth Key Generated&quot;\n      message: &quot;Key: {{ auth_result.key }}&quot;\n</code></pre>\n<p>#### 2. Automatic Notification on Offline Node</p>\n<pre><code>\nalias: &quot;Alert When Server Node Goes Offline&quot;\ntrigger:\n  - platform: state\n    entity_id: binary_sensor.oracle_vm_connected_to_control\n    to: &quot;off&quot;\n    for:\n      minutes: 5\naction:\n  - action: notify.notify\n    data:\n      title: &quot;Headscale Node Disconnected&quot;\n      message: &quot;Node {{ trigger.entity_id }} is currently offline!&quot;\n</code></pre>\n<p>---</p>"
+			id: "prerequisites",
+			title: "📋 Prerequisites",
+			html: "<ul>\n<li>Home Assistant <code>2025.1.0+</code></li>\n<li>HACS / Home Assistant Marketplace (recommended) or manual copy</li>\n</ul>"
 		},
 		{
-			id: "installation",
-			title: "🚀 Installation",
-			html: "<h4>Option 1: Home Assistant Marketplace (fka HACS) (Recommended)</h4>\n<p>1. Open <strong>Home Assistant Marketplace (fka HACS)</strong> in Home Assistant.</p>\n<p>2. Click the three dots in the top right corner and select <strong>Custom repositories</strong>.</p>\n<p>3. Enter <code>https://github.com/FaserF/ha-headscale</code> and select <strong>Integration</strong> as category.</p>\n<p>4. Click <strong>Add</strong>, find <strong>Headscale</strong>, and click <strong>Download</strong>.</p>\n<p>5. Restart Home Assistant.</p>\n<h4>Option 2: Manual Installation</h4>\n<p>1. Download the latest <code>headscale.zip</code> release from <a href=\"https://github.com/FaserF/ha-headscale/releases\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub Releases</a>.</p>\n<p>2. Unpack the zip and copy <code>custom_components/headscale</code> into your <code>&lt;config_dir&gt;/custom_components/</code> directory.</p>\n<p>3. Restart Home Assistant.</p>\n<p>---</p>"
+			id: "quickstart",
+			title: "🚀 Quickstart",
+			html: "<p>1. Install via <strong>Home Assistant Marketplace (fka HACS)</strong> or copy <code>custom_components/headscale</code> into your HA <code>/config/custom_components/</code>.</p>\n<p>2. Restart Home Assistant.</p>\n<p>3. Go to <strong>Settings → Devices &amp; Services → Add Integration</strong> and select <strong>Headscale</strong>.</p>"
 		},
 		{
 			id: "configuration",
 			title: "⚙️ Configuration",
-			html: "<p>1. In Home Assistant, navigate to <strong>Settings</strong> -&gt; <strong>Devices &amp; Services</strong>.</p>\n<p>2. Click <strong>Add Integration</strong> and search for <strong>Headscale</strong>.</p>\n<p>3. Choose your provider mode:</p>\n<p>   - <strong>Headscale (Self-Hosted)</strong>: Enter your Headscale server URL (e.g. <code>https://vpn.example.com:8443</code> or <code>http://127.0.0.1:8443</code>), provide your API Bearer Key, and select your SSL verification preference.</p>\n<p>   - <strong>Tailscale (Official SaaS)</strong>: Enter your Tailnet name, OAuth Client ID, and OAuth Client Secret.</p>\n<p>---</p>"
+			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>url</code> | <code>config:headscale</code> | <code>string/auto</code> | Server URL |</p>\n<p>| <code>api_key</code> | <code>config:headscale</code> | <code>string/auto</code> | API Key |</p>\n<p>| <code>verify_ssl</code> | <code>config:headscale, options:init</code> | <code>string/auto</code> | Verify SSL Certificate |</p>\n<p>| <code>tailnet</code> | <code>config:tailscale</code> | <code>string/auto</code> | Tailnet (e.g. example.com) |</p>\n<p>| <code>oauth_client_id</code> | <code>config:tailscale</code> | <code>string/auto</code> | OAuth Client ID |</p>\n<p>| <code>oauth_client_secret</code> | <code>config:tailscale</code> | <code>string/auto</code> | OAuth Client Secret |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>"
 		},
 		{
-			id: "diagnostics",
-			title: "📊 Diagnostics",
-			html: "<p>The integration fully supports Home Assistant Diagnostics. Download redacted diagnostic logs from the device or integration page to inspect network payloads, route definitions, and API status without exposing sensitive credentials or private machine keys.</p>\n<p>---</p>"
+			id: "services-endpoints",
+			title: "🔌 Services & Endpoints",
+			html: "<p><strong>Home Assistant Services:</strong> <code>headscale.create_preauthkey</code>, <code>headscale.create_user</code>, <code>headscale.delete_node</code>, <code>headscale.expire_node</code>, <code>headscale.expire_preauthkey</code>, <code>headscale.rename_node</code>, <code>headscale.rename_user</code>, <code>headscale.set_approved_routes</code>, <code>headscale.set_node_tags</code></p>"
+		},
+		{
+			id: "automatic-faserf-ecosystem-connectors",
+			title: "🔗 Automatic FaserF Ecosystem Connectors",
+			html: "<p>| Connector | Protocol | Integration |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <strong>Home Assistant Supervisor / Core</strong> | <code>native</code> | Standardized <code>faserf-ha-templates</code> / <code>faserf-addon-sdk</code> lifecycle &amp; repairs |</p>"
+		},
+		{
+			id: "troubleshooting",
+			title: "🛠️ Troubleshooting",
+			html: "<ul>\n<li><code>cannot_connect</code>: Failed to connect to server.</li>\n<li><code>invalid_auth</code>: Invalid authentication credentials.</li>\n<li><code>invalid_url</code>: Invalid URL format.</li>\n<li><code>no_results</code>: No matching results found. Please adjust your search.</li>\n<li><code>privacy_required</code>: Please confirm the data processing notice to continue.</li>\n<li><code>timeout</code>: Connection timed out. Please try again.</li>\n<li><code>unknown</code>: Unexpected error occurred.</li>\n</ul>"
 		},
 		{
 			id: "installation",
@@ -420,10 +430,14 @@ var re = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 				description: "Enter your Tailscale Tailnet and OAuth client credentials."
 			},
 			privacy: {
-				data: { privacy_accepted: "I understand and accept this data processing" },
+				data: {
+					privacy_accepted: "I understand and accept this data processing",
+					sentinel_issues_opt_in: "Optional: Share redacted error & diagnostic reports via HA Sentinel",
+					sentinel_analytics_opt_in: "Optional: Share anonymous usage counters via HA Sentinel"
+				},
 				dataDescriptions: {},
 				title: "Data Processing & Privacy",
-				description: "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}"
+				description: "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}"
 			},
 			init: {
 				data: { verify_ssl: "Verify SSL Certificate" },
@@ -438,7 +452,9 @@ var re = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 			tailnet: "Tailnet (e.g. example.com)",
 			oauth_client_id: "OAuth Client ID",
 			oauth_client_secret: "OAuth Client Secret",
-			privacy_accepted: "I understand and accept this data processing"
+			privacy_accepted: "I understand and accept this data processing",
+			sentinel_issues_opt_in: "Optional: Share redacted error & diagnostic reports via HA Sentinel",
+			sentinel_analytics_opt_in: "Optional: Share anonymous usage counters via HA Sentinel"
 		},
 		flatDescriptions: {}
 	}
