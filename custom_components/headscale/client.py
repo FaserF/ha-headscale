@@ -125,6 +125,7 @@ class HeadscaleClient:
         if ssl is None and not self.verify_ssl:
             ssl = False
 
+        kwargs.setdefault("timeout", aiohttp.ClientTimeout(total=20))
         try:
             async with self.session.request(
                 method,
