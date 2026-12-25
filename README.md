@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=Headscale&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Home%20Assistant%20integration%20for%20Headscale%20and%20Tailscale%20mesh%20VPN%20control%20planes.&descAlignY=68&descSize=18" alt="Headscale Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-headscale" alt="Headscale Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # Headscale
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-headscale/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-headscale/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-headscale/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-headscale/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-headscale/latest/headscale.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-headscale/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-headscale?style=flat-square)](https://github.com/FaserF/ha-headscale/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-headscale.svg?style=flat-square)](LICENSE)
@@ -21,16 +21,13 @@ Home Assistant integration for Headscale and Tailscale mesh VPN control planes.
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-headscale/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-headscale/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-headscale/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-headscale/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Documentation & Guides
+## 📖 Website, Live Demo & Documentation
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-headscale/](https://faserf.github.io/ha-headscale/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the website & interactive documentation at **[https://faserf.github.io/ha-headscale/](https://faserf.github.io/ha-headscale/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
 [🛡️ Security](https://faserf.github.io/ha-headscale/security/)
 <!-- readme:docs-end -->
