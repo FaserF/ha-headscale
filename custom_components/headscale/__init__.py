@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant
 from .const import DOMAIN, LOGGER
 from .coordinator import HeadscaleConfigEntry, HeadscaleDataUpdateCoordinator
 from .frontend import async_setup_frontend
+from .pii_migration import async_sanitize_entry_and_registry
 from .services import async_setup_services
 
 __all__ = ["DOMAIN", "LOGGER", "async_setup_entry", "async_unload_entry"]
@@ -26,6 +27,12 @@ PLATFORMS: list[Platform] = [
 
 async def async_setup_entry(hass: HomeAssistant, entry: HeadscaleConfigEntry) -> bool:
     """Set up Headscale / Tailscale from a config entry."""
+    await async_sanitize_entry_and_registry(
+        hass,
+        entry,
+        "Headscale",
+        pii_pattern=r"(?i)\.tailnet\.|\.ts\.net\b|\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b",
+    )
     coordinator = HeadscaleDataUpdateCoordinator(hass, entry)
     try:
         await asyncio.wait_for(

@@ -10,6 +10,16 @@ from .const import DOMAIN
 from .coordinator import HeadscaleDataUpdateCoordinator
 
 
+def _sanitize_node_name(name: str) -> str:
+    """Strip tailnet/MagicDNS suffixes from node device names."""
+    lower = name.lower()
+    for marker in (".tailnet.", ".ts.net"):
+        idx = lower.find(marker)
+        if idx > 0:
+            return name[:idx]
+    return name
+
+
 class HeadscaleEntity(CoordinatorEntity[HeadscaleDataUpdateCoordinator]):
     """Defines a base Headscale/Tailscale device entity."""
 
@@ -54,7 +64,7 @@ class HeadscaleEntity(CoordinatorEntity[HeadscaleDataUpdateCoordinator]):
             if self.coordinator.mode == "tailscale"
             else "Headscale",
             model=model_name,
-            name=dev.name,
+            name=_sanitize_node_name(dev.name),
         )
 
 
