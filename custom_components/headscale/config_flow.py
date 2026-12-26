@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlparse
 
 import voluptuous as vol
 from homeassistant.config_entries import (
@@ -43,6 +44,12 @@ from .const import (
 )
 
 
+def _is_valid_http_url(url: str) -> bool:
+    """Return True if url is an http(s) URL with a non-empty host."""
+    parsed = urlparse(url)
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
+
 class HeadscaleConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Handle a config flow for Headscale and Tailscale."""
 
@@ -73,39 +80,42 @@ class HeadscaleConfigFlow(BaseConfigFlow, domain=DOMAIN):
             api_key = user_input[CONF_API_KEY].strip()
             verify_ssl = user_input.get(CONF_VERIFY_SSL, True)
 
-            # Unique ID by Headscale URL
-            await self.async_set_unique_id(base_url)
-            self._abort_if_unique_id_configured()
-
-            session = async_get_clientsession(self.hass)
-            client = HeadscaleClient(
-                base_url=base_url,
-                api_key=api_key,
-                session=session,
-                verify_ssl=verify_ssl,
-            )
-
-            try:
-                await client.get_nodes()
-            except HeadscaleAuthenticationError:
-                errors["base"] = "invalid_auth"
-            except HeadscaleConnectionError:
-                errors["base"] = "cannot_connect"
-            except HeadscaleError:
-                errors["base"] = "unknown"
-            except Exception:
-                LOGGER.exception("Unexpected error connecting to Headscale")
-                errors["base"] = "unknown"
+            if not _is_valid_http_url(base_url):
+                errors["base"] = "invalid_url"
             else:
-                return await self.async_finish_with_privacy(
-                    title=f"Headscale ({base_url})",
-                    data={
-                        CONF_MODE: MODE_HEADSCALE,
-                        CONF_URL: base_url,
-                        CONF_API_KEY: api_key,
-                        CONF_VERIFY_SSL: verify_ssl,
-                    },
+                # Unique ID by Headscale URL
+                await self.async_set_unique_id(base_url)
+                self._abort_if_unique_id_configured()
+
+                session = async_get_clientsession(self.hass)
+                client = HeadscaleClient(
+                    base_url=base_url,
+                    api_key=api_key,
+                    session=session,
+                    verify_ssl=verify_ssl,
                 )
+
+                try:
+                    await client.get_nodes()
+                except HeadscaleAuthenticationError:
+                    errors["base"] = "invalid_auth"
+                except HeadscaleConnectionError:
+                    errors["base"] = "cannot_connect"
+                except HeadscaleError:
+                    errors["base"] = "unknown"
+                except Exception:
+                    LOGGER.exception("Unexpected error connecting to Headscale")
+                    errors["base"] = "unknown"
+                else:
+                    return await self.async_finish_with_privacy(
+                        title=f"Headscale ({base_url})",
+                        data={
+                            CONF_MODE: MODE_HEADSCALE,
+                            CONF_URL: base_url,
+                            CONF_API_KEY: api_key,
+                            CONF_VERIFY_SSL: verify_ssl,
+                        },
+                    )
 
         schema = vol.Schema(
             {
@@ -177,6 +187,116 @@ class HeadscaleConfigFlow(BaseConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Handle reconfiguration of an existing Headscale or Tailscale entry."""
+        entry = self._get_reconfigure_entry()
+        mode = entry.data.get(CONF_MODE, MODE_HEADSCALE)
+        errors: dict[str, str] = {}
+
+        if mode == MODE_HEADSCALE:
+            current_url = entry.data.get(CONF_URL, "https://")
+            current_ssl = entry.options.get(
+                CONF_VERIFY_SSL, entry.data.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL)
+            )
+            if user_input is not None:
+                base_url = user_input[CONF_URL].strip().rstrip("/")
+                api_key = user_input[CONF_API_KEY].strip()
+                verify_ssl = user_input.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL)
+
+                if not _is_valid_http_url(base_url):
+                    errors["base"] = "invalid_url"
+                else:
+                    session = async_get_clientsession(self.hass)
+                    client = HeadscaleClient(
+                        base_url=base_url,
+                        api_key=api_key,
+                        session=session,
+                        verify_ssl=verify_ssl,
+                    )
+                    try:
+                        await client.get_nodes()
+                    except HeadscaleAuthenticationError:
+                        errors["base"] = "invalid_auth"
+                    except HeadscaleConnectionError:
+                        errors["base"] = "cannot_connect"
+                    except HeadscaleError:
+                        errors["base"] = "unknown"
+                    except Exception:
+                        LOGGER.exception("Unexpected error reconfiguring Headscale")
+                        errors["base"] = "unknown"
+                    else:
+                        return await self.async_reconfigure_entry(
+                            data_updates={
+                                CONF_URL: base_url,
+                                CONF_API_KEY: api_key,
+                                CONF_VERIFY_SSL: verify_ssl,
+                            },
+                            title=f"Headscale ({base_url})",
+                        )
+
+            schema = vol.Schema(
+                {
+                    vol.Required(CONF_URL, default=current_url): build_url_selector(),
+                    vol.Required(CONF_API_KEY): build_password_selector(),
+                    vol.Optional(
+                        CONF_VERIFY_SSL, default=bool(current_ssl)
+                    ): build_boolean_selector(),
+                }
+            )
+            return self.async_show_form(
+                step_id="reconfigure",
+                data_schema=schema,
+                errors=errors,
+            )
+
+        current_tailnet = entry.data.get(CONF_TAILNET, "")
+        current_client_id = entry.data.get(CONF_OAUTH_CLIENT_ID, "")
+        if user_input is not None:
+            tailnet = user_input[CONF_TAILNET].strip()
+            client_id = user_input[CONF_OAUTH_CLIENT_ID].strip()
+            client_secret = user_input[CONF_OAUTH_CLIENT_SECRET].strip()
+
+            session = async_get_clientsession(self.hass)
+            tailscale = Tailscale(
+                session=session,
+                oauth_client_id=client_id,
+                oauth_client_secret=client_secret,
+                tailnet=tailnet,
+            )
+            try:
+                await tailscale.devices()
+            except TailscaleAuthenticationError:
+                errors["base"] = "invalid_auth"
+            except TailscaleError:
+                errors["base"] = "cannot_connect"
+            except Exception:
+                LOGGER.exception("Unexpected error reconfiguring Tailscale")
+                errors["base"] = "unknown"
+            else:
+                return await self.async_reconfigure_entry(
+                    data_updates={
+                        CONF_TAILNET: tailnet,
+                        CONF_OAUTH_CLIENT_ID: client_id,
+                        CONF_OAUTH_CLIENT_SECRET: client_secret,
+                    },
+                    title=tailnet,
+                )
+
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_TAILNET, default=current_tailnet): str,
+                vol.Required(CONF_OAUTH_CLIENT_ID, default=current_client_id): str,
+                vol.Required(CONF_OAUTH_CLIENT_SECRET): build_password_selector(),
+            }
+        )
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=schema,
+            errors=errors,
+        )
+
     @staticmethod
     @callback
     def async_get_options_flow(
@@ -191,7 +311,7 @@ class HeadscaleOptionsFlow(BaseOptionsFlow):
 
     def __init__(self, config_entry: ConfigEntry) -> None:
         """Initialize options flow."""
-        self._config_entry = config_entry
+        super().__init__(config_entry)
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -200,15 +320,16 @@ class HeadscaleOptionsFlow(BaseOptionsFlow):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
-        if self._config_entry.data.get(CONF_MODE) == MODE_HEADSCALE:
+        entry = self._entry
+        if entry is not None and entry.data.get(CONF_MODE) == MODE_HEADSCALE:
             return self.async_show_form(
                 step_id="init",
                 data_schema=vol.Schema(
                     {
                         vol.Optional(
                             CONF_VERIFY_SSL,
-                            default=self._config_entry.data.get(
-                                CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL
+                            default=bool(
+                                self.get_option(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL)
                             ),
                         ): bool,
                     }

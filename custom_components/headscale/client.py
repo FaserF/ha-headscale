@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
+from urllib.parse import quote
 
 import aiohttp
 
@@ -148,8 +149,14 @@ class HeadscaleClient:
                 if response.status == 204:
                     return None
 
-                return await response.json()
-        except aiohttp.ClientError as err:
+                try:
+                    return await response.json()
+                except (aiohttp.ContentTypeError, ValueError) as err:
+                    text = await response.text()
+                    raise HeadscaleError(
+                        f"Invalid JSON response from Headscale API: {text[:200]}"
+                    ) from err
+        except (aiohttp.ClientError, TimeoutError) as err:
             raise HeadscaleConnectionError(
                 f"Error connecting to Headscale server: {err}"
             ) from err
@@ -157,7 +164,7 @@ class HeadscaleClient:
     async def get_nodes(self) -> dict[str, HeadscaleNode]:
         """Fetch all nodes from Headscale server."""
         data = await self.request("GET", "/api/v1/node")
-        nodes_raw = data.get("nodes", [])
+        nodes_raw = data.get("nodes", []) if isinstance(data, dict) else []
         result: dict[str, HeadscaleNode] = {}
 
         for item in nodes_raw:
@@ -201,7 +208,7 @@ class HeadscaleClient:
     async def get_users(self) -> list[HeadscaleUser]:
         """Fetch all users from Headscale server."""
         data = await self.request("GET", "/api/v1/user")
-        users_raw = data.get("users", [])
+        users_raw = data.get("users", []) if isinstance(data, dict) else []
         return [
             HeadscaleUser(
                 id=str(u.get("id")),
@@ -219,40 +226,53 @@ class HeadscaleClient:
 
     async def rename_user(self, old_id: str, new_name: str) -> dict[str, Any]:
         """Rename an existing user."""
-        return await self.request("POST", f"/api/v1/user/{old_id}/rename/{new_name}")
+        safe_old_id = quote(str(old_id), safe="")
+        safe_new_name = quote(str(new_name), safe="")
+        return await self.request(
+            "POST", f"/api/v1/user/{safe_old_id}/rename/{safe_new_name}"
+        )
 
     async def delete_node(self, node_id: str) -> None:
         """Delete a node from Headscale."""
-        await self.request("DELETE", f"/api/v1/node/{node_id}")
+        safe_node_id = quote(str(node_id), safe="")
+        await self.request("DELETE", f"/api/v1/node/{safe_node_id}")
 
     async def expire_node(self, node_id: str) -> dict[str, Any]:
         """Expire a node registration in Headscale."""
-        return await self.request("POST", f"/api/v1/node/{node_id}/expire")
+        safe_node_id = quote(str(node_id), safe="")
+        return await self.request("POST", f"/api/v1/node/{safe_node_id}/expire")
 
     async def rename_node(self, node_id: str, new_name: str) -> dict[str, Any]:
         """Rename a node in Headscale."""
-        return await self.request("POST", f"/api/v1/node/{node_id}/rename/{new_name}")
+        safe_node_id = quote(str(node_id), safe="")
+        safe_new_name = quote(str(new_name), safe="")
+        return await self.request(
+            "POST", f"/api/v1/node/{safe_node_id}/rename/{safe_new_name}"
+        )
 
     async def set_node_tags(self, node_id: str, tags: list[str]) -> dict[str, Any]:
         """Set tags for a node."""
+        safe_node_id = quote(str(node_id), safe="")
         return await self.request(
-            "POST", f"/api/v1/node/{node_id}/tags", json={"tags": tags}
+            "POST", f"/api/v1/node/{safe_node_id}/tags", json={"tags": tags}
         )
 
     async def set_approved_routes(
         self, node_id: str, routes: list[str]
     ) -> dict[str, Any]:
         """Approve subnet routes for a node."""
+        safe_node_id = quote(str(node_id), safe="")
         return await self.request(
             "POST",
-            f"/api/v1/node/{node_id}/approve_routes",
+            f"/api/v1/node/{safe_node_id}/approve_routes",
             json={"routes": routes},
         )
 
     async def get_preauthkeys(self, user: str) -> list[HeadscalePreAuthKey]:
         """Get pre-auth keys for a user."""
-        data = await self.request("GET", f"/api/v1/preauthkey?user={user}")
-        keys_raw = data.get("preAuthKeys", [])
+        safe_user = quote(str(user), safe="")
+        data = await self.request("GET", f"/api/v1/preauthkey?user={safe_user}")
+        keys_raw = data.get("preAuthKeys", []) if isinstance(data, dict) else []
         return [
             HeadscalePreAuthKey(
                 id=str(k.get("id")),
@@ -287,7 +307,7 @@ class HeadscaleClient:
             payload["aclTags"] = acl_tags
 
         data = await self.request("POST", "/api/v1/preauthkey", json=payload)
-        key_data = data.get("preAuthKey", {})
+        key_data = data.get("preAuthKey", {}) if isinstance(data, dict) else {}
         return HeadscalePreAuthKey(
             id=str(key_data.get("id")),
             key=key_data.get("key", ""),

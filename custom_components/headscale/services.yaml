@@ -87,7 +87,7 @@ create_preauthkey:
       name: User
       description: The Headscale user who will own the machine.
       required: true
-      example: "fabian"
+      example: "alice"
       selector:
         text:
     reusable:
@@ -126,7 +126,7 @@ expire_preauthkey:
       name: User
       description: Owner user of the key.
       required: true
-      example: "fabian"
+      example: "alice"
       selector:
         text:
     key:

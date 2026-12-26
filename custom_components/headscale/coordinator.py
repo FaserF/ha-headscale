@@ -24,6 +24,7 @@ from tailscale import Tailscale, TailscaleAuthenticationError
 from .client import (
     HeadscaleAuthenticationError,
     HeadscaleClient,
+    HeadscaleConnectionError,
     HeadscaleError,
     HeadscaleNode,
     HeadscaleUser,
@@ -69,11 +70,15 @@ class HeadscaleDataUpdateCoordinator(DataUpdateCoordinator[HeadscaleCoordinatorD
         session = async_get_clientsession(hass)
 
         if self.mode == MODE_HEADSCALE:
+            verify_ssl = config_entry.options.get(
+                CONF_VERIFY_SSL,
+                config_entry.data.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL),
+            )
             self.headscale_client = HeadscaleClient(
                 base_url=config_entry.data[CONF_URL],
                 api_key=config_entry.data[CONF_API_KEY],
                 session=session,
-                verify_ssl=config_entry.data.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL),
+                verify_ssl=bool(verify_ssl),
             )
         else:
             self.tailscale_client = Tailscale(
@@ -104,6 +109,10 @@ class HeadscaleDataUpdateCoordinator(DataUpdateCoordinator[HeadscaleCoordinatorD
                     LOGGER.debug("Could not fetch users: %s", err)
             except HeadscaleAuthenticationError as err:
                 raise ConfigEntryAuthFailed from err
+            except (HeadscaleConnectionError, TimeoutError) as err:
+                raise UpdateFailedUnreachable(
+                    f"Error communicating with Headscale: {err}"
+                ) from err
             except HeadscaleError as err:
                 msg = str(err)
                 if any(k in msg.lower() for k in ("connect", "timeout", "unreachable")):
@@ -132,6 +141,10 @@ class HeadscaleDataUpdateCoordinator(DataUpdateCoordinator[HeadscaleCoordinatorD
             ] = await self.tailscale_client.devices()
         except TailscaleAuthenticationError as err:
             raise ConfigEntryAuthFailed from err
+        except (TimeoutError, OSError) as err:
+            raise UpdateFailedUnreachable(
+                f"Error communicating with Tailscale: {err}"
+            ) from err
         except Exception as err:
             raise UpdateFailed(f"Error communicating with Tailscale: {err}") from err
 

@@ -7,7 +7,9 @@ import voluptuous as vol
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 
+from .client import HeadscaleError
 from .const import (
+    ATTR_EPHEMERAL,
     ATTR_EXPIRATION,
     ATTR_KEY,
     ATTR_NEW_NAME,
@@ -68,7 +70,7 @@ SCHEMA_CREATE_PREAUTHKEY = vol.Schema(
     {
         vol.Required(ATTR_USER): cv.string,
         vol.Optional(ATTR_REUSABLE, default=False): cv.boolean,
-        vol.Optional("ephemeral", default=False): cv.boolean,
+        vol.Optional(ATTR_EPHEMERAL, default=False): cv.boolean,
         vol.Optional(ATTR_EXPIRATION): cv.string,
         vol.Optional(ATTR_TAGS): vol.All(cv.ensure_list, [cv.string]),
     }
@@ -112,7 +114,10 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         if not coord.headscale_client:
             raise HomeAssistantError("Expire node is only supported in Headscale mode.")
         node_id = call.data[ATTR_NODE_ID]
-        await coord.headscale_client.expire_node(node_id)
+        try:
+            await coord.headscale_client.expire_node(node_id)
+        except HeadscaleError as err:
+            raise HomeAssistantError(f"Failed to expire node {node_id}: {err}") from err
         await coord.async_request_refresh()
 
     async def handle_rename_node(call: ServiceCall) -> None:
@@ -121,7 +126,10 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             raise HomeAssistantError("Rename node is only supported in Headscale mode.")
         node_id = call.data[ATTR_NODE_ID]
         new_name = call.data[ATTR_NEW_NAME]
-        await coord.headscale_client.rename_node(node_id, new_name)
+        try:
+            await coord.headscale_client.rename_node(node_id, new_name)
+        except HeadscaleError as err:
+            raise HomeAssistantError(f"Failed to rename node {node_id}: {err}") from err
         await coord.async_request_refresh()
 
     async def handle_delete_node(call: ServiceCall) -> None:
@@ -129,7 +137,10 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         if not coord.headscale_client:
             raise HomeAssistantError("Delete node is only supported in Headscale mode.")
         node_id = call.data[ATTR_NODE_ID]
-        await coord.headscale_client.delete_node(node_id)
+        try:
+            await coord.headscale_client.delete_node(node_id)
+        except HeadscaleError as err:
+            raise HomeAssistantError(f"Failed to delete node {node_id}: {err}") from err
         await coord.async_request_refresh()
 
     async def handle_set_node_tags(call: ServiceCall) -> None:
@@ -140,7 +151,12 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             )
         node_id = call.data[ATTR_NODE_ID]
         tags = call.data[ATTR_TAGS]
-        await coord.headscale_client.set_node_tags(node_id, tags)
+        try:
+            await coord.headscale_client.set_node_tags(node_id, tags)
+        except HeadscaleError as err:
+            raise HomeAssistantError(
+                f"Failed to set tags for node {node_id}: {err}"
+            ) from err
         await coord.async_request_refresh()
 
     async def handle_set_approved_routes(call: ServiceCall) -> None:
@@ -151,7 +167,12 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             )
         node_id = call.data[ATTR_NODE_ID]
         routes = call.data[ATTR_ROUTES]
-        await coord.headscale_client.set_approved_routes(node_id, routes)
+        try:
+            await coord.headscale_client.set_approved_routes(node_id, routes)
+        except HeadscaleError as err:
+            raise HomeAssistantError(
+                f"Failed to set approved routes for node {node_id}: {err}"
+            ) from err
         await coord.async_request_refresh()
 
     async def handle_create_preauthkey(call: ServiceCall) -> dict[str, str]:
@@ -162,16 +183,21 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             )
         user = call.data[ATTR_USER]
         reusable = call.data[ATTR_REUSABLE]
-        ephemeral = call.data["ephemeral"]
+        ephemeral = call.data[ATTR_EPHEMERAL]
         expiration = call.data.get(ATTR_EXPIRATION)
         tags = call.data.get(ATTR_TAGS)
-        key = await coord.headscale_client.create_preauthkey(
-            user=user,
-            reusable=reusable,
-            ephemeral=ephemeral,
-            expiration=expiration,
-            acl_tags=tags,
-        )
+        try:
+            key = await coord.headscale_client.create_preauthkey(
+                user=user,
+                reusable=reusable,
+                ephemeral=ephemeral,
+                expiration=expiration,
+                acl_tags=tags,
+            )
+        except HeadscaleError as err:
+            raise HomeAssistantError(
+                f"Failed to create pre-auth key for user {user}: {err}"
+            ) from err
         return {"key": key.key, "id": key.id, "expiration": key.expiration or ""}
 
     async def handle_expire_preauthkey(call: ServiceCall) -> None:
@@ -182,7 +208,12 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             )
         user = call.data[ATTR_USER]
         key = call.data[ATTR_KEY]
-        await coord.headscale_client.expire_preauthkey(user=user, key=key)
+        try:
+            await coord.headscale_client.expire_preauthkey(user=user, key=key)
+        except HeadscaleError as err:
+            raise HomeAssistantError(
+                f"Failed to expire pre-auth key for user {user}: {err}"
+            ) from err
 
     async def handle_create_user(call: ServiceCall) -> None:
         coord = _get_coordinator(hass)
@@ -191,7 +222,10 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                 "User creation is only supported in Headscale mode."
             )
         user = call.data[ATTR_USER]
-        await coord.headscale_client.create_user(user)
+        try:
+            await coord.headscale_client.create_user(user)
+        except HeadscaleError as err:
+            raise HomeAssistantError(f"Failed to create user {user}: {err}") from err
         await coord.async_request_refresh()
 
     async def handle_rename_user(call: ServiceCall) -> None:
@@ -200,7 +234,12 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             raise HomeAssistantError("User rename is only supported in Headscale mode.")
         old_user = call.data[ATTR_OLD_USER]
         new_user = call.data[ATTR_NEW_USER]
-        await coord.headscale_client.rename_user(old_user, new_user)
+        try:
+            await coord.headscale_client.rename_user(old_user, new_user)
+        except HeadscaleError as err:
+            raise HomeAssistantError(
+                f"Failed to rename user {old_user}: {err}"
+            ) from err
         await coord.async_request_refresh()
 
     hass.services.async_register(

@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 DOMAIN: Final = "headscale"
 PANEL_URL_PATH: Final = "headscale"
 PANEL_TITLE: Final = "Headscale"
-PANEL_ICON: Final = "mdi:puzzle"
+PANEL_ICON: Final = "mdi:vpn"
 PANEL_ELEMENT: Final = "headscale-panel"
 PANEL_ENTRY: Final = "headscale-panel.js"
 DEFAULT_SHOW_IN_SIDEBAR: Final = False

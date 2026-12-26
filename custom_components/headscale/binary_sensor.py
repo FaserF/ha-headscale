@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import override
+from typing import Any, override
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -169,6 +169,20 @@ class HeadscaleBinarySensorEntity(HeadscaleEntity, BinarySensorEntity):
             return None
         return self.entity_description.is_on_fn(dev)
 
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Expose node_id and tags for panel actions and filtering."""
+        if self.entity_description.key != "connected_to_control":
+            return None
+        dev = self.device
+        if dev is None:
+            return None
+        return {
+            "node_id": dev.id,
+            "tags": list(dev.tags),
+        }
+
 
 class HeadscaleServerOnlineBinarySensor(HeadscaleServerEntity, BinarySensorEntity):
     """Defines a server online binary sensor."""
@@ -179,6 +193,12 @@ class HeadscaleServerOnlineBinarySensor(HeadscaleServerEntity, BinarySensorEntit
     def __init__(self, coordinator: HeadscaleDataUpdateCoordinator) -> None:
         """Initialize server online sensor."""
         super().__init__(coordinator, "online")
+
+    @property
+    @override
+    def available(self) -> bool:
+        """Stay available so connectivity reports off when control plane is unreachable."""
+        return True
 
     @property
     @override
