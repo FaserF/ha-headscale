@@ -2,11 +2,14 @@
 
 from unittest.mock import AsyncMock, MagicMock
 
+import aiohttp
 import pytest
 
 from custom_components.headscale.client import (
     HeadscaleAuthenticationError,
     HeadscaleClient,
+    HeadscaleConnectionError,
+    HeadscaleError,
     parse_datetime,
 )
 
@@ -37,10 +40,10 @@ async def test_get_nodes_success(mock_session):
             "nodes": [
                 {
                     "id": "1",
-                    "name": "oracle-vm",
-                    "givenName": "oracle-vm",
-                    "ipAddresses": ["100.64.0.1", "fd7a:115c:a1e0::1"],
-                    "user": {"id": "1", "name": "fabian"},
+                    "name": "node-alpha",
+                    "givenName": "node-alpha",
+                    "ipAddresses": ["192.0.2.1", "2001:db8::1"],
+                    "user": {"id": "1", "name": "alice"},
                     "online": True,
                     "lastSeen": "2026-10-18T01:57:24Z",
                     "expiry": None,
@@ -51,24 +54,24 @@ async def test_get_nodes_success(mock_session):
                 },
                 {
                     "id": "2",
-                    "name": "homeassistant",
-                    "givenName": "homeassistant",
-                    "ipAddresses": ["100.64.0.2"],
-                    "user": {"id": "1", "name": "fabian"},
+                    "name": "node-beta",
+                    "givenName": "node-beta",
+                    "ipAddresses": ["192.0.2.2"],
+                    "user": {"id": "1", "name": "alice"},
                     "online": True,
                     "lastSeen": "2026-10-18T03:33:58Z",
                     "expiry": None,
                     "tags": [],
-                    "approvedRoutes": ["192.168.1.0/24"],
-                    "availableRoutes": ["192.168.1.0/24"],
-                    "subnetRoutes": ["192.168.1.0/24"],
+                    "approvedRoutes": ["198.51.100.0/24"],
+                    "availableRoutes": ["198.51.100.0/24"],
+                    "subnetRoutes": ["198.51.100.0/24"],
                 },
                 {
                     "id": "3",
-                    "name": "dell-worker",
-                    "givenName": "dell-worker",
-                    "ipAddresses": ["100.64.0.3"],
-                    "user": {"id": "1", "name": "fabian"},
+                    "name": "node-gamma",
+                    "givenName": "node-gamma",
+                    "ipAddresses": ["192.0.2.3"],
+                    "user": {"id": "1", "name": "alice"},
                     "online": False,
                     "lastSeen": "2026-10-18T03:06:39Z",
                     "expiry": None,
@@ -88,7 +91,7 @@ async def test_get_nodes_success(mock_session):
         )
     )
 
-    client = HeadscaleClient("https://vpn.fabiseitz.de:8443", "test-key", mock_session)
+    client = HeadscaleClient("https://vpn.example.com:8443", "test-key", mock_session)
     nodes = await client.get_nodes()
 
     assert len(nodes) == 3
@@ -97,15 +100,15 @@ async def test_get_nodes_success(mock_session):
     assert "3" in nodes
 
     node1 = nodes["1"]
-    assert node1.name == "oracle-vm"
+    assert node1.name == "node-alpha"
     assert node1.online is True
-    assert node1.addresses == ["100.64.0.1", "fd7a:115c:a1e0::1"]
+    assert node1.addresses == ["192.0.2.1", "2001:db8::1"]
     assert "0.0.0.0/0" in node1.approved_routes
     assert node1.key_expiry_disabled is True
 
     node2 = nodes["2"]
-    assert node2.name == "homeassistant"
-    assert "192.168.1.0/24" in node2.approved_routes
+    assert node2.name == "node-beta"
+    assert "198.51.100.0/24" in node2.approved_routes
 
     node3 = nodes["3"]
     assert node3.online is False
@@ -120,7 +123,7 @@ async def test_get_users(mock_session):
             "users": [
                 {
                     "id": "1",
-                    "name": "fabian",
+                    "name": "alice",
                     "createdAt": "2026-10-16T00:49:14Z",
                 }
             ]
@@ -133,12 +136,12 @@ async def test_get_users(mock_session):
         )
     )
 
-    client = HeadscaleClient("https://vpn.fabiseitz.de:8443", "test-key", mock_session)
+    client = HeadscaleClient("https://vpn.example.com:8443", "test-key", mock_session)
     users = await client.get_users()
 
     assert len(users) == 1
     assert users[0].id == "1"
-    assert users[0].name == "fabian"
+    assert users[0].name == "alice"
 
 
 async def test_auth_error(mock_session):
@@ -159,8 +162,31 @@ async def test_auth_error(mock_session):
         await client.get_nodes()
 
 
-async def test_client_actions(mock_session):
-    """Test node actions (rename, delete, tags, approve routes)."""
+async def test_timeout_and_invalid_json_errors(mock_session):
+    """Test TimeoutError maps to HeadscaleConnectionError and bad JSON to HeadscaleError."""
+    mock_session.request = MagicMock(side_effect=TimeoutError("timed out"))
+    client = HeadscaleClient("https://vpn.example.com:8443", "test-key", mock_session)
+    with pytest.raises(HeadscaleConnectionError):
+        await client.get_nodes()
+
+    mock_response = AsyncMock()
+    mock_response.status = 200
+    mock_response.json = AsyncMock(
+        side_effect=aiohttp.ContentTypeError(MagicMock(), ())
+    )
+    mock_response.text = AsyncMock(return_value="<html>bad gateway</html>")
+    mock_session.request = MagicMock(
+        return_value=AsyncMock(
+            __aenter__=AsyncMock(return_value=mock_response),
+            __aexit__=AsyncMock(return_value=None),
+        )
+    )
+    with pytest.raises(HeadscaleError, match="Invalid JSON"):
+        await client.get_nodes()
+
+
+async def test_client_actions_and_url_encoding(mock_session):
+    """Test node actions (rename, delete, tags, approve routes) and URL encoding."""
     mock_response = AsyncMock()
     mock_response.status = 200
     mock_response.json = AsyncMock(return_value={"status": "ok"})
@@ -172,16 +198,20 @@ async def test_client_actions(mock_session):
         )
     )
 
-    client = HeadscaleClient("https://vpn.fabiseitz.de:8443", "test-key", mock_session)
+    client = HeadscaleClient("https://vpn.example.com:8443", "test-key", mock_session)
 
-    # Expire node
     await client.expire_node("1")
-    # Rename node
-    await client.rename_node("1", "oracle-renamed")
-    # Set tags
+    await client.rename_node("1", "node renamed/test")
+    rename_url = mock_session.request.call_args.args[1]
+    assert "node%20renamed%2Ftest" in rename_url
+
     await client.set_node_tags("1", ["tag:srv"])
-    # Set approved routes
     await client.set_approved_routes("1", ["10.0.0.0/8"])
-    # Delete node
+    await client.get_preauthkeys("alice/ops")
+    preauth_url = mock_session.request.call_args.args[1]
+    assert "user=alice%2Fops" in preauth_url
+
     mock_response.status = 204
     await client.delete_node("1")
+    assert await client.get_nodes() == {}
+    assert await client.get_users() == []
