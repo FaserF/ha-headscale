@@ -2,72 +2,110 @@
   "config": {
     "step": {
       "user": {
-        "title": "Select Mesh VPN Provider",
-        "description": "{start_banner}\n\nChoose whether you want to connect to a self-hosted Headscale instance or Tailscale SaaS.",
+        "title": "Mesh-VPN-Anbieter auswählen",
+        "description": "{start_banner}\n\nWähle aus, ob du eine selbst gehostete Headscale-Instanz oder Tailscale SaaS verbinden möchtest.",
         "menu_options": {
-          "headscale": "Headscale (Self-Hosted)",
-          "tailscale": "Tailscale (Official SaaS)"
+          "headscale": "Headscale (Selbst gehostet)",
+          "tailscale": "Tailscale (Offizielles SaaS)"
         }
       },
       "headscale": {
-        "title": "Headscale Server Configuration",
-        "description": "Enter your Headscale base URL and API Key.",
+        "title": "Headscale-Serverkonfiguration",
+        "description": "Gib deine Headscale-Basis-URL und deinen API-Schlüssel ein.",
         "data": {
-          "url": "Server URL",
-          "api_key": "API Key",
-          "verify_ssl": "Verify SSL Certificate"
+          "url": "Server-URL",
+          "api_key": "API-Schlüssel",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "url": "HTTP(S)-Basis-URL deines Headscale-Control-Planes (z. B. https://headscale.example.com).",
+          "api_key": "Auf dem Headscale-Server erstellter API-Schlüssel (z. B. per `headscale apikeys create`).",
+          "verify_ssl": "TLS/SSL-Zertifikat des Servers bei der Verbindung prüfen. Nur für vertrauenswürdige selbstsignierte Zertifikate deaktivieren."
         }
       },
       "tailscale": {
-        "title": "Tailscale OAuth Configuration",
-        "description": "Enter your Tailscale Tailnet and OAuth client credentials.",
+        "title": "Tailscale-OAuth-Konfiguration",
+        "description": "Gib dein Tailscale-Tailnet und deine OAuth-Client-Zugangsdaten ein.",
         "data": {
-          "tailnet": "Tailnet (e.g. example.com)",
-          "oauth_client_id": "OAuth Client ID",
-          "oauth_client_secret": "OAuth Client Secret"
+          "tailnet": "Tailnet (z. B. example.com)",
+          "oauth_client_id": "OAuth-Client-ID",
+          "oauth_client_secret": "OAuth-Client-Secret"
+        },
+        "data_description": {
+          "tailnet": "Name deines Tailscale-Tailnets (z. B. example.com oder deine Organisationsdomain).",
+          "oauth_client_id": "OAuth-Client-ID aus der Tailscale-Adminkonsole mit Leseberechtigung für Geräte.",
+          "oauth_client_secret": "Zugehöriges OAuth-Client-Secret zur Authentifizierung bei der Tailscale-API."
+        }
+      },
+      "reconfigure": {
+        "title": "Headscale / Tailscale neu konfigurieren",
+        "description": "Aktualisiere die Verbindungs-URL oder die Zugangsdaten für diesen Eintrag.",
+        "data": {
+          "url": "Server-URL",
+          "api_key": "API-Schlüssel",
+          "verify_ssl": "SSL-Zertifikat prüfen",
+          "tailnet": "Tailnet (z. B. example.com)",
+          "oauth_client_id": "OAuth-Client-ID",
+          "oauth_client_secret": "OAuth-Client-Secret"
+        },
+        "data_description": {
+          "url": "HTTP(S)-Basis-URL deines Headscale-Control-Planes (z. B. https://headscale.example.com).",
+          "api_key": "Auf dem Headscale-Server erstellter API-Schlüssel (z. B. per `headscale apikeys create`).",
+          "verify_ssl": "TLS/SSL-Zertifikat des Servers bei der Verbindung prüfen. Nur für vertrauenswürdige selbstsignierte Zertifikate deaktivieren.",
+          "tailnet": "Name deines Tailscale-Tailnets (z. B. example.com oder deine Organisationsdomain).",
+          "oauth_client_id": "OAuth-Client-ID aus der Tailscale-Adminkonsole mit Leseberechtigung für Geräte.",
+          "oauth_client_secret": "Zugehöriges OAuth-Client-Secret zur Authentifizierung bei der Tailscale-API."
         }
       },
       "privacy": {
-        "title": "Data Processing & Privacy",
+        "title": "Datenverarbeitung & Datenschutz",
         "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Externe APIs / Datenquellen:** {external_apis}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}\n\n{sentinel_status_hint}",
         "data": {
-          "privacy_accepted": "I understand and accept this data processing",
+          "privacy_accepted": "Ich verstehe und akzeptiere diese Datenverarbeitung",
           "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
           "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        },
+        "data_description": {
+          "privacy_accepted": "Bestätige, dass du gelesen hast, wie diese Integration Mesh-VPN-Statusdaten abruft und speichert.",
+          "sentinel_issues_opt_in": "Sendet bei aktiviertem HA Sentinel automatisch geschwärzte Absturz- und Diagnoseberichte.",
+          "sentinel_analytics_opt_in": "Teilt bei aktiviertem HA Sentinel anonyme Funktionszähler ohne personenbezogene Daten."
         }
       }
     },
     "error": {
-      "cannot_connect": "Failed to connect to server.",
-      "invalid_auth": "Invalid authentication credentials.",
-      "unknown": "Unexpected error occurred.",
-      "privacy_required": "Please confirm the data processing notice to continue.",
-      "timeout": "Connection timed out. Please try again.",
-      "invalid_url": "Invalid URL format.",
-      "no_results": "No matching results found. Please adjust your search."
+      "cannot_connect": "Verbindung zum Server fehlgeschlagen.",
+      "invalid_auth": "Ungültige Anmeldedaten.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren.",
+      "timeout": "Zeitüberschreitung bei der Verbindung. Bitte versuche es erneut.",
+      "invalid_url": "Ungültiges URL-Format.",
+      "no_results": "Keine passenden Ergebnisse gefunden. Bitte passe deine Suche an."
     },
     "abort": {
-      "already_configured": "This Headscale/Tailscale instance is already configured.",
-      "reauth_successful": "Re-authentication succeeded.",
-      "reconfigure_successful": "Configuration updated successfully.",
-      "single_instance_allowed": "Only a single instance is supported.",
-      "unknown": "Unexpected error occurred."
+      "already_configured": "Diese Headscale-/Tailscale-Instanz ist bereits konfiguriert.",
+      "reauth_successful": "Erneute Authentifizierung erfolgreich.",
+      "reconfigure_successful": "Konfiguration erfolgreich aktualisiert.",
+      "single_instance_allowed": "Es wird nur eine einzelne Instanz unterstützt.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
     },
     "progress": {
-      "connecting": "Connecting and validating configuration...",
-      "discovering": "Searching for local services and devices...",
-      "searching": "Searching available entries...",
-      "validating": "Validating credentials and fetching metadata...",
-      "authenticating": "Authenticating with service...",
-      "loading": "Loading options and service capabilities..."
+      "connecting": "Verbinde und prüfe Konfiguration...",
+      "discovering": "Suche lokale Dienste und Geräte...",
+      "searching": "Suche verfügbare Einträge...",
+      "validating": "Prüfe Zugangsdaten und lade Metadaten...",
+      "authenticating": "Authentifiziere beim Dienst...",
+      "loading": "Lade Optionen und Dienstfunktionen..."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Headscale Options",
+        "title": "Headscale-Optionen",
         "data": {
-          "verify_ssl": "Verify SSL Certificate"
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "verify_ssl": "TLS/SSL-Zertifikat des Headscale-Servers beim Abruf prüfen. Nur für vertrauenswürdige selbstsignierte Zertifikate deaktivieren."
         },
         "sections": {
           "github_api": {
@@ -84,62 +122,62 @@
   "entity": {
     "binary_sensor": {
       "connected_to_control": {
-        "name": "Connected to control"
+        "name": "Mit Control-Plane verbunden"
       },
       "client": {
-        "name": "Update available"
+        "name": "Update verfügbar"
       },
       "key_expiry_disabled": {
-        "name": "Key expiry disabled"
+        "name": "Schlüsselablauf deaktiviert"
       },
       "client_supports_ipv6": {
-        "name": "IPv6 support"
+        "name": "IPv6-Unterstützung"
       },
       "client_supports_pcp": {
-        "name": "PCP support"
+        "name": "PCP-Unterstützung"
       },
       "client_supports_pmp": {
-        "name": "NAT-PMP support"
+        "name": "NAT-PMP-Unterstützung"
       },
       "client_supports_udp": {
-        "name": "UDP support"
+        "name": "UDP-Unterstützung"
       },
       "client_supports_upnp": {
-        "name": "UPnP support"
+        "name": "UPnP-Unterstützung"
       },
       "server_online": {
-        "name": "Control plane online"
+        "name": "Control-Plane online"
       }
     },
     "sensor": {
       "expires": {
-        "name": "Key expiration"
+        "name": "Schlüsselablauf"
       },
       "ip": {
-        "name": "Tailscale IP"
+        "name": "Tailscale-IP"
       },
       "last_seen": {
-        "name": "Last seen"
+        "name": "Zuletzt gesehen"
       },
       "node_user": {
-        "name": "Owner user"
+        "name": "Eigentümer"
       },
       "total_nodes": {
-        "name": "Total nodes"
+        "name": "Knoten gesamt"
       },
       "online_nodes": {
-        "name": "Online nodes"
+        "name": "Knoten online"
       },
       "total_users": {
-        "name": "Total users"
+        "name": "Benutzer gesamt"
       }
     },
     "button": {
       "expire_node": {
-        "name": "Expire node key"
+        "name": "Knotenschlüssel ablaufen lassen"
       },
       "refresh_data": {
-        "name": "Refresh data"
+        "name": "Daten aktualisieren"
       }
     }
   },

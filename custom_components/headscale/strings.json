@@ -16,6 +16,11 @@
           "url": "Server URL",
           "api_key": "API Key",
           "verify_ssl": "Verify SSL Certificate"
+        },
+        "data_description": {
+          "url": "Base HTTP(S) URL of your Headscale control plane server (e.g. https://headscale.example.com).",
+          "api_key": "API key generated on the Headscale server (e.g. via `headscale apikeys create`).",
+          "verify_ssl": "Verify the server's TLS/SSL certificate when connecting. Disable only for trusted self-signed certificates."
         }
       },
       "tailscale": {
@@ -25,6 +30,31 @@
           "tailnet": "Tailnet (e.g. example.com)",
           "oauth_client_id": "OAuth Client ID",
           "oauth_client_secret": "OAuth Client Secret"
+        },
+        "data_description": {
+          "tailnet": "Name of your Tailscale tailnet (for example example.com or your organization domain).",
+          "oauth_client_id": "OAuth client ID created in the Tailscale admin console with devices read scope.",
+          "oauth_client_secret": "Corresponding OAuth client secret used to authenticate against the Tailscale API."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Headscale / Tailscale",
+        "description": "Update the connection URL or authentication credentials for this entry.",
+        "data": {
+          "url": "Server URL",
+          "api_key": "API Key",
+          "verify_ssl": "Verify SSL Certificate",
+          "tailnet": "Tailnet (e.g. example.com)",
+          "oauth_client_id": "OAuth Client ID",
+          "oauth_client_secret": "OAuth Client Secret"
+        },
+        "data_description": {
+          "url": "Base HTTP(S) URL of your Headscale control plane server (e.g. https://headscale.example.com).",
+          "api_key": "API key generated on the Headscale server (e.g. via `headscale apikeys create`).",
+          "verify_ssl": "Verify the server's TLS/SSL certificate when connecting. Disable only for trusted self-signed certificates.",
+          "tailnet": "Name of your Tailscale tailnet (for example example.com or your organization domain).",
+          "oauth_client_id": "OAuth client ID created in the Tailscale admin console with devices read scope.",
+          "oauth_client_secret": "Corresponding OAuth client secret used to authenticate against the Tailscale API."
         }
       },
       "privacy": {
@@ -34,6 +64,11 @@
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
           "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        },
+        "data_description": {
+          "privacy_accepted": "Confirm that you have reviewed how this integration fetches and stores mesh VPN status data.",
+          "sentinel_issues_opt_in": "When enabled and HA Sentinel is installed, automatically send redacted crash and diagnostic reports.",
+          "sentinel_analytics_opt_in": "When enabled and HA Sentinel is installed, share anonymous feature usage counts without personal data."
         }
       }
     },
@@ -68,6 +103,9 @@
         "title": "Headscale Options",
         "data": {
           "verify_ssl": "Verify SSL Certificate"
+        },
+        "data_description": {
+          "verify_ssl": "Verify the Headscale server's TLS/SSL certificate when polling. Disable only for trusted self-signed certificates."
         },
         "sections": {
           "github_api": {
