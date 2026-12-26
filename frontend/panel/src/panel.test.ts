@@ -34,7 +34,7 @@ describe("ha-headscale flagship panel", () => {
         "binary_sensor.router_connected_to_control": {
           entity_id: "binary_sensor.router_connected_to_control",
           state: "on",
-          attributes: { tags: ["tag:edge"] },
+          attributes: { node_id: "42", tags: ["tag:edge"] },
         },
         "sensor.router_ip": { entity_id: "sensor.router_ip", state: "198.51.100.10", attributes: {} },
         "sensor.router_user": { entity_id: "sensor.router_user", state: "infra", attributes: {} },
@@ -53,7 +53,9 @@ describe("ha-headscale flagship panel", () => {
     expect(snap.totalUsers).toBe(2);
     expect(snap.keyExpiryProtectedCount).toBe(1);
     expect(snap.nodes).toHaveLength(1);
+    expect(snap.nodes[0]?.id).toBe("42");
     expect(snap.nodes[0]?.name).toBe("Edge Router");
+    expect(snap.sparklineOnline).toEqual([]);
     expect(filterHeadscaleNodes(snap.nodes, "edge", "protected")).toHaveLength(1);
     expect(filterHeadscaleNodes(snap.nodes, "edge", "offline")).toHaveLength(0);
   });

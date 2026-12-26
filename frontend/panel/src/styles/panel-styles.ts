@@ -156,7 +156,9 @@ export const flagshipPanelStyles = css`
 
   .fp-btn:focus-visible,
   .fp-input:focus-visible,
-  .fp-select:focus-visible {
+  .fp-select:focus-visible,
+  a:focus-visible,
+  button:focus-visible {
     outline: 2px solid var(--faserf-focus-ring);
     outline-offset: 2px;
   }
@@ -286,8 +288,11 @@ export const flagshipPanelStyles = css`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .fp-btn {
+    .fp-btn,
+    .fp-surface-card,
+    .fp-banner {
       transition: none !important;
+      animation: none !important;
     }
   }
 

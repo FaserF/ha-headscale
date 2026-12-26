@@ -53,6 +53,7 @@ export function renderCustomView(
         type="button"
         class="fp-btn fp-btn-primary fp-btn-sm"
         ?disabled=${cb.busyAction === "refresh"}
+        aria-busy=${cb.busyAction === "refresh" ? "true" : "false"}
         @click=${() => {
           if (snap.refreshEntityId) {
             cb.onCallService("refresh", "button", "press", { entity_id: snap.refreshEntityId });
@@ -78,7 +79,11 @@ export function renderCustomView(
 
       ${cb.actionFeedback
         ? html`
-            <div class="fp-banner ${cb.actionFeedback.tone === "ok" ? "fp-banner-ok" : "fp-banner-err"}" role="status">
+            <div
+              class="fp-banner ${cb.actionFeedback.tone === "ok" ? "fp-banner-ok" : "fp-banner-err"}"
+              role=${cb.actionFeedback.tone === "err" ? "alert" : "status"}
+              aria-live=${cb.actionFeedback.tone === "err" ? "assertive" : "polite"}
+            >
               <span>${cb.actionFeedback.message}</span>
             </div>
           `
@@ -211,6 +216,8 @@ export function renderCustomView(
                           <button
                             type="button"
                             class="fp-btn fp-btn-danger fp-btn-sm"
+                            aria-label=${`Expire key for ${row.name}`}
+                            aria-busy=${cb.busyAction === `expire:${row.id}` ? "true" : "false"}
                             ?disabled=${cb.busyAction === `expire:${row.id}`}
                             @click=${() =>
                               cb.onCallService(`expire:${row.id}`, "headscale", "expire_node", {
@@ -237,13 +244,15 @@ export function renderCustomView(
                           <button
                             type="button"
                             class="fp-btn fp-btn-danger fp-btn-sm"
+                            aria-label=${`Expire key for ${row.name}`}
+                            aria-busy=${cb.busyAction === `expire:${row.id}` ? "true" : "false"}
                             ?disabled=${cb.busyAction === `expire:${row.id}`}
                             @click=${() =>
                               cb.onCallService(`expire:${row.id}`, "headscale", "expire_node", {
                                 node_id: row.id,
                               })}
                           >
-                            Expire
+                            ${cb.busyAction === `expire:${row.id}` ? "Expiring…" : "Expire"}
                           </button>
                         </div>
                       </div>

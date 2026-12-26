@@ -246,17 +246,7 @@ export function extractHeadscaleSnapshot(
     { label: "Offline", value: offlineNodes, color: "var(--ha-ui-loss)" },
   ];
 
-  const sparklineOnline =
-    totalNodes > 0
-      ? [
-          Math.max(0, onlineNodes - 2),
-          Math.max(0, onlineNodes - 1),
-          onlineNodes,
-          Math.max(0, onlineNodes - (offlineNodes > 0 ? 1 : 0)),
-          onlineNodes,
-          onlineNodes,
-        ]
-      : [];
+  const sparklineOnline: number[] = [];
 
   return {
     totalNodes,
