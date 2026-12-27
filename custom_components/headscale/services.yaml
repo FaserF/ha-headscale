@@ -139,7 +139,7 @@ set_approved_routes:
     routes:
       description: List of approved CIDR routes.
       example:
-      - 192.168.1.0/24
+      - 192.0.2.0/24
       - 0.0.0.0/0
       name: Routes
       required: true
