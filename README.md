@@ -21,7 +21,7 @@ Home Assistant integration for Headscale and Tailscale mesh VPN control planes.
 
 ## 🧭 Quick Links
 
-[📖 Docs](https://faserf.github.io/ha-headscale/) · [🚀 Quickstart](#-quickstart) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-headscale/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
+[📖 Docs](https://faserf.github.io/ha-headscale/) · [🚀 Quickstart](#-quickstart) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-headscale/issues) · [🏠 All HA Projects](https://faserf.github.io/hassio-addons/store/) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
@@ -98,10 +98,22 @@ Home Assistant integration for Headscale and Tailscale mesh VPN control planes.
 3. Download the integration and restart Home Assistant.
 4. Add the integration via **Settings → Devices & Services → Add Integration** (`headscale`).
 
-> 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://fabiseitz.de/ha](https://fabiseitz.de/ha)
+> 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://faserf.github.io/hassio-addons/store/](https://faserf.github.io/hassio-addons/store/)
 
 <!-- ha-marketplace:exclude-end -->
 <!-- readme:install-end -->
+
+<!-- readme:ecosystem-start -->
+## 🌐 FaserF Ecosystem
+
+This integration works together with these FaserF Home Assistant companions (browse all in the **[Unified HA Store](https://faserf.github.io/hassio-addons/store/)**):
+
+| Companion | Type | Links |
+| :--- | :--- | :--- |
+| **ha-omniroute** — OmniRoute integration | HA Integration | [Docs](https://faserf.github.io/ha-omniroute/) · [Store](https://faserf.github.io/hassio-addons/store/ha-omniroute/) |
+
+[Store Listing](https://faserf.github.io/hassio-addons/store/ha-headscale/) · [Browse All HA Apps & Integrations](https://faserf.github.io/hassio-addons/store/) · [Optional: HA Sentinel Docs](https://faserf.github.io/ha-sentinel/)
+<!-- readme:ecosystem-end -->
 
 <!-- readme:support-start -->
 ## ❤️ Support This Project
