@@ -1,168 +1,168 @@
-expire_node:
-  name: Expire Node
-  description: Force expiration of a Headscale node registration key.
-  fields:
-    node_id:
-      name: Node ID
-      description: The numerical ID or unique identifier of the node.
-      required: true
-      example: "1"
-      selector:
-        text:
-
-rename_node:
-  name: Rename Node
-  description: Rename a Headscale node.
-  fields:
-    node_id:
-      name: Node ID
-      description: The numerical ID of the node to rename.
-      required: true
-      example: "1"
-      selector:
-        text:
-    new_name:
-      name: New Name
-      description: The new DNS/hostname for the node.
-      required: true
-      example: "my-phone"
-      selector:
-        text:
-
-delete_node:
-  name: Delete Node
-  description: Permanently remove a node from Headscale.
-  fields:
-    node_id:
-      name: Node ID
-      description: The numerical ID of the node to delete.
-      required: true
-      example: "1"
-      selector:
-        text:
-
-set_node_tags:
-  name: Set Node Tags
-  description: Assign ACL tags to a node.
-  fields:
-    node_id:
-      name: Node ID
-      description: The numerical ID of the node.
-      required: true
-      example: "1"
-      selector:
-        text:
-    tags:
-      name: Tags
-      description: List of tags to set (e.g. tag:server).
-      required: true
-      example: ["tag:server", "tag:vpn"]
-      selector:
-        object:
-
-set_approved_routes:
-  name: Set Approved Routes
-  description: Approve or revoke advertised subnet routes for a node.
-  fields:
-    node_id:
-      name: Node ID
-      description: The numerical ID of the node.
-      required: true
-      example: "2"
-      selector:
-        text:
-    routes:
-      name: Routes
-      description: List of approved CIDR routes.
-      required: true
-      example: ["192.168.1.0/24", "0.0.0.0/0"]
-      selector:
-        object:
-
+create_backup:
+  description: Create a configuration or state backup archive under /config/backups.
+  name: Create Backup
 create_preauthkey:
-  name: Create Pre-Auth Key
   description: Generate a new pre-authenticated key for registering new machines.
   fields:
-    user:
-      name: User
-      description: The Headscale user who will own the machine.
-      required: true
-      example: "alice"
-      selector:
-        text:
-    reusable:
-      name: Reusable
-      description: Whether the key can be used multiple times.
-      required: false
-      default: false
-      selector:
-        boolean:
     ephemeral:
-      name: Ephemeral
-      description: Whether devices registered with this key should be ephemeral.
-      required: false
       default: false
+      description: Whether devices registered with this key should be ephemeral.
+      name: Ephemeral
+      required: false
       selector:
-        boolean:
+        boolean: null
     expiration:
-      name: Expiration
       description: ISO timestamp when this key expires.
+      example: '2027-01-01T00:00:00Z'
+      name: Expiration
       required: false
-      example: "2027-01-01T00:00:00Z"
       selector:
-        text:
+        text: null
+    reusable:
+      default: false
+      description: Whether the key can be used multiple times.
+      name: Reusable
+      required: false
+      selector:
+        boolean: null
     tags:
+      description: ACL tags to apply automatically to machines registered with this
+        key.
       name: Tags
-      description: ACL tags to apply automatically to machines registered with this key.
       required: false
       selector:
-        object:
-
-expire_preauthkey:
-  name: Expire Pre-Auth Key
-  description: Invalidate an active pre-auth key.
-  fields:
+        object: null
     user:
+      description: The Headscale user who will own the machine.
+      example: alice
       name: User
-      description: Owner user of the key.
-      required: true
-      example: "alice"
-      selector:
-        text:
-    key:
-      name: Key Prefix or Full Key
-      description: The auth key to expire.
       required: true
       selector:
-        text:
-
+        text: null
+  name: Create Pre-Auth Key
 create_user:
-  name: Create User
   description: Create a new user namespace on the Headscale server.
   fields:
     user:
-      name: Username
       description: Unique username for the new user.
+      example: newuser
+      name: Username
       required: true
-      example: "newuser"
       selector:
-        text:
-
+        text: null
+  name: Create User
+delete_node:
+  description: Permanently remove a node from Headscale.
+  fields:
+    node_id:
+      description: The numerical ID of the node to delete.
+      example: '1'
+      name: Node ID
+      required: true
+      selector:
+        text: null
+  name: Delete Node
+expire_node:
+  description: Force expiration of a Headscale node registration key.
+  fields:
+    node_id:
+      description: The numerical ID or unique identifier of the node.
+      example: '1'
+      name: Node ID
+      required: true
+      selector:
+        text: null
+  name: Expire Node
+expire_preauthkey:
+  description: Invalidate an active pre-auth key.
+  fields:
+    key:
+      description: The auth key to expire.
+      name: Key Prefix or Full Key
+      required: true
+      selector:
+        text: null
+    user:
+      description: Owner user of the key.
+      example: alice
+      name: User
+      required: true
+      selector:
+        text: null
+  name: Expire Pre-Auth Key
+rename_node:
+  description: Rename a Headscale node.
+  fields:
+    new_name:
+      description: The new DNS/hostname for the node.
+      example: my-phone
+      name: New Name
+      required: true
+      selector:
+        text: null
+    node_id:
+      description: The numerical ID of the node to rename.
+      example: '1'
+      name: Node ID
+      required: true
+      selector:
+        text: null
+  name: Rename Node
 rename_user:
-  name: Rename User
   description: Rename an existing user namespace.
   fields:
-    old_user:
-      name: Old Username
-      description: Existing user name.
-      required: true
-      example: "oldname"
-      selector:
-        text:
     new_user:
-      name: New Username
       description: New user name.
+      example: newname
+      name: New Username
       required: true
-      example: "newname"
       selector:
-        text:
+        text: null
+    old_user:
+      description: Existing user name.
+      example: oldname
+      name: Old Username
+      required: true
+      selector:
+        text: null
+  name: Rename User
+set_approved_routes:
+  description: Approve or revoke advertised subnet routes for a node.
+  fields:
+    node_id:
+      description: The numerical ID of the node.
+      example: '2'
+      name: Node ID
+      required: true
+      selector:
+        text: null
+    routes:
+      description: List of approved CIDR routes.
+      example:
+      - 192.168.1.0/24
+      - 0.0.0.0/0
+      name: Routes
+      required: true
+      selector:
+        object: null
+  name: Set Approved Routes
+set_node_tags:
+  description: Assign ACL tags to a node.
+  fields:
+    node_id:
+      description: The numerical ID of the node.
+      example: '1'
+      name: Node ID
+      required: true
+      selector:
+        text: null
+    tags:
+      description: List of tags to set (e.g. tag:server).
+      example:
+      - tag:server
+      - tag:vpn
+      name: Tags
+      required: true
+      selector:
+        object: null
+  name: Set Node Tags
