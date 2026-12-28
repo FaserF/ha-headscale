@@ -64,10 +64,12 @@ Home Assistant integration for Headscale and Tailscale mesh VPN control planes.
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
 | `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
 | `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
+| `auto_backup` | `options:backup_init` | `option` | Automatic Backup before Update |
+| `backup_retention_days` | `options:backup_init` | `option` | Backup retention period (days) |
 
 ## 🔌 Services & Endpoints
 
-**Home Assistant Services:** `headscale.create_preauthkey`, `headscale.create_user`, `headscale.delete_node`, `headscale.expire_node`, `headscale.expire_preauthkey`, `headscale.rename_node`, `headscale.rename_user`, `headscale.set_approved_routes`, `headscale.set_node_tags`
+**Home Assistant Services:** `headscale.create_backup`, `headscale.create_preauthkey`, `headscale.create_user`, `headscale.delete_node`, `headscale.expire_node`, `headscale.expire_preauthkey`, `headscale.rename_node`, `headscale.rename_user`, `headscale.set_approved_routes`, `headscale.set_node_tags`
 
 ## 🔌 Integrations & Protocols
 
